@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-11-27T18:29:42.071Z",
+  "syncedAt": "2026-11-29T16:20:25.157Z",
   "teams": {
     "seniors": {
       "fixtures": [
@@ -191,6 +191,8 @@
           "time": "14H30",
           "homeLogo": "/logo.png",
           "awayLogo": "https://cdn-transverse.azureedge.net/phlogos/BC565177.jpg",
+          "homeScore": 8,
+          "awayScore": 0,
           "venue": "STADE FRANÇOIS MAILLOT, HEUQUEVILLE"
         },
         {
@@ -327,39 +329,50 @@
       "standings": [
         {
           "rank": 1,
-          "team": "TANCARVILLE AC",
+          "team": "USF FECAMP",
           "played": 8,
-          "won": 6,
-          "drawn": 1,
+          "won": 7,
+          "drawn": 0,
           "lost": 1,
-          "goalsFor": 19,
-          "goalsAgainst": 10,
-          "points": 27
+          "goalsFor": 38,
+          "goalsAgainst": 6,
+          "points": 29
         },
         {
           "rank": 2,
-          "team": "USF FECAMP",
-          "played": 7,
+          "team": "TANCARVILLE AC",
+          "played": 9,
           "won": 6,
-          "drawn": 0,
-          "lost": 1,
-          "goalsFor": 29,
-          "goalsAgainst": 5,
-          "points": 25
+          "drawn": 1,
+          "lost": 2,
+          "goalsFor": 19,
+          "goalsAgainst": 12,
+          "points": 28
         },
         {
           "rank": 3,
           "team": "F.C. Littoral",
-          "played": 8,
-          "won": 5,
+          "played": 9,
+          "won": 6,
           "drawn": 0,
           "lost": 3,
-          "goalsFor": 30,
+          "goalsFor": 38,
           "goalsAgainst": 19,
-          "points": 23
+          "points": 27
         },
         {
           "rank": 4,
+          "team": "AS LANQUETOT",
+          "played": 9,
+          "won": 5,
+          "drawn": 0,
+          "lost": 4,
+          "goalsFor": 21,
+          "goalsAgainst": 26,
+          "points": 24
+        },
+        {
+          "rank": 5,
           "team": "US EPOUVILLE",
           "played": 8,
           "won": 5,
@@ -370,29 +383,40 @@
           "points": 23
         },
         {
-          "rank": 5,
+          "rank": 6,
           "team": "US GODERVILLAISE",
-          "played": 8,
+          "played": 9,
           "won": 4,
           "drawn": 1,
-          "lost": 3,
-          "goalsFor": 16,
-          "goalsAgainst": 9,
-          "points": 21
-        },
-        {
-          "rank": 6,
-          "team": "AS LANQUETOT",
-          "played": 8,
-          "won": 4,
-          "drawn": 0,
           "lost": 4,
           "goalsFor": 19,
-          "goalsAgainst": 26,
-          "points": 20
+          "goalsAgainst": 15,
+          "points": 22
         },
         {
           "rank": 7,
+          "team": "U. FONTAINAISE",
+          "played": 9,
+          "won": 4,
+          "drawn": 1,
+          "lost": 3,
+          "goalsFor": 20,
+          "goalsAgainst": 24,
+          "points": 21
+        },
+        {
+          "rank": 8,
+          "team": "HELLANDES FC",
+          "played": 10,
+          "won": 3,
+          "drawn": 0,
+          "lost": 7,
+          "goalsFor": 12,
+          "goalsAgainst": 34,
+          "points": 19
+        },
+        {
+          "rank": 9,
           "team": "OH TREFILERIE NEIGES",
           "played": 8,
           "won": 4,
@@ -403,37 +427,15 @@
           "points": 18
         },
         {
-          "rank": 8,
-          "team": "HELLANDES FC",
-          "played": 9,
-          "won": 3,
-          "drawn": 0,
-          "lost": 6,
-          "goalsFor": 12,
-          "goalsAgainst": 26,
-          "points": 18
-        },
-        {
-          "rank": 9,
-          "team": "U. FONTAINAISE",
-          "played": 8,
-          "won": 3,
-          "drawn": 1,
-          "lost": 3,
-          "goalsFor": 14,
-          "goalsAgainst": 21,
-          "points": 17
-        },
-        {
           "rank": 10,
           "team": "ES DU MONT GAILLARD",
-          "played": 8,
+          "played": 9,
           "won": 2,
           "drawn": 1,
-          "lost": 5,
-          "goalsFor": 13,
-          "goalsAgainst": 26,
-          "points": 15
+          "lost": 6,
+          "goalsFor": 14,
+          "goalsAgainst": 35,
+          "points": 16
         },
         {
           "rank": 11,
@@ -587,28 +589,39 @@
         },
         {
           "rank": 2,
-          "team": "US GODERVILLAISE",
+          "team": "ES INTERC ST ANTOINE",
           "played": 5,
-          "won": 3,
+          "won": 4,
           "drawn": 0,
-          "lost": 2,
-          "goalsFor": 25,
-          "goalsAgainst": 20,
-          "points": 14
+          "lost": 1,
+          "goalsFor": 32,
+          "goalsAgainst": 13,
+          "points": 17
         },
         {
           "rank": 3,
-          "team": "ES INTERC ST ANTOINE",
-          "played": 4,
+          "team": "US GODERVILLAISE",
+          "played": 6,
           "won": 3,
           "drawn": 0,
-          "lost": 1,
-          "goalsFor": 23,
-          "goalsAgainst": 11,
-          "points": 13
+          "lost": 3,
+          "goalsFor": 27,
+          "goalsAgainst": 23,
+          "points": 15
         },
         {
           "rank": 4,
+          "team": "ES YPREVILLAISE",
+          "played": 4,
+          "won": 3,
+          "drawn": 1,
+          "lost": 0,
+          "goalsFor": 16,
+          "goalsAgainst": 6,
+          "points": 14
+        },
+        {
+          "rank": 5,
           "team": "F.C. Littoral",
           "played": 4,
           "won": 2,
@@ -619,48 +632,37 @@
           "points": 11
         },
         {
-          "rank": 5,
-          "team": "ES YPREVILLAISE",
-          "played": 3,
-          "won": 2,
-          "drawn": 1,
-          "lost": 0,
-          "goalsFor": 13,
-          "goalsAgainst": 4,
-          "points": 10
-        },
-        {
           "rank": 6,
-          "team": "ASP / ASFR",
+          "team": "FC BREAUTE BRETTEVIL",
           "played": 5,
-          "won": 1,
+          "won": 2,
           "drawn": 0,
-          "lost": 4,
-          "goalsFor": 18,
-          "goalsAgainst": 29,
-          "points": 8
+          "lost": 3,
+          "goalsFor": 21,
+          "goalsAgainst": 26,
+          "points": 11
         },
         {
           "rank": 7,
-          "team": "FC BREAUTE BRETTEVIL",
-          "played": 4,
+          "team": "ASP / ASFR",
+          "played": 6,
           "won": 1,
           "drawn": 0,
-          "lost": 3,
-          "goalsFor": 12,
-          "goalsAgainst": 23,
-          "points": 7
+          "lost": 5,
+          "goalsFor": 20,
+          "goalsAgainst": 38,
+          "points": 9
         },
         {
           "rank": 8,
           "team": "ENT.ASL.ASBZ.FCH",
-          "played": 3,
+          "played": 4,
           "won": 0,
           "drawn": 0,
-          "lost": 3,
-          "goalsFor": 7,
-          "goalsAgainst": 16,
-          "points": 3
+          "lost": 4,
+          "goalsFor": 10,
+          "goalsAgainst": 25,
+          "points": 4
         }
       ]
     }
