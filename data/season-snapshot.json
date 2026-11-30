@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-11-29T16:20:25.157Z",
+  "syncedAt": "2026-11-30T14:24:04.995Z",
   "teams": {
     "seniors": {
       "fixtures": [
@@ -523,20 +523,6 @@
           "venue": "STADE CAMILLE FLAMANT 1, PETIVILLE"
         },
         {
-          "id": "79648808",
-          "date": "2026-11-21",
-          "home": "F.C. Littoral",
-          "away": "US GODERVILLAISE",
-          "competition": "U13 DEPARTEMENTAL 4 • J6",
-          "type": "championnat",
-          "time": "14H00",
-          "homeLogo": "/logo.png",
-          "awayLogo": "https://cdn-transverse.azureedge.net/phlogos/BC501495.jpg",
-          "venue": "Stade Municipal, ST JOUIN BRUNEVAL",
-          "status": "postponed",
-          "initialDate": "2026-11-21"
-        },
-        {
           "id": "79648815",
           "date": "2026-11-25",
           "home": "F.C. Littoral",
@@ -573,6 +559,19 @@
           "homeLogo": "/logo.png",
           "awayLogo": "https://cdn-transverse.azureedge.net/phlogos/BC590569.jpg",
           "venue": "Stade Municipal, ST JOUIN BRUNEVAL"
+        },
+        {
+          "id": "79648808",
+          "date": "2026-12-12",
+          "home": "F.C. Littoral",
+          "away": "US GODERVILLAISE",
+          "competition": "U13 DEPARTEMENTAL 4 • J6",
+          "type": "championnat",
+          "time": "14H00",
+          "homeLogo": "/logo.png",
+          "awayLogo": "https://cdn-transverse.azureedge.net/phlogos/BC501495.jpg",
+          "venue": "Stade Municipal, ST JOUIN BRUNEVAL",
+          "initialDate": "2026-11-21"
         }
       ],
       "standings": [
