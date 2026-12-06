@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-04T14:35:17.677Z",
+  "syncedAt": "2026-12-06T19:46:06.916Z",
   "teams": {
     "seniors": {
       "fixtures": [
@@ -329,13 +329,13 @@
         {
           "rank": 1,
           "team": "USF FECAMP",
-          "played": 8,
-          "won": 7,
+          "played": 9,
+          "won": 8,
           "drawn": 0,
           "lost": 1,
-          "goalsFor": 38,
+          "goalsFor": 40,
           "goalsAgainst": 6,
-          "points": 29
+          "points": 33
         },
         {
           "rank": 2,
@@ -361,6 +361,17 @@
         },
         {
           "rank": 4,
+          "team": "US EPOUVILLE",
+          "played": 9,
+          "won": 5,
+          "drawn": 0,
+          "lost": 4,
+          "goalsFor": 28,
+          "goalsAgainst": 13,
+          "points": 24
+        },
+        {
+          "rank": 5,
           "team": "AS LANQUETOT",
           "played": 9,
           "won": 5,
@@ -369,17 +380,6 @@
           "goalsFor": 21,
           "goalsAgainst": 26,
           "points": 24
-        },
-        {
-          "rank": 5,
-          "team": "US EPOUVILLE",
-          "played": 8,
-          "won": 5,
-          "drawn": 0,
-          "lost": 3,
-          "goalsFor": 28,
-          "goalsAgainst": 11,
-          "points": 23
         },
         {
           "rank": 6,
