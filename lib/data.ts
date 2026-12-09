@@ -20,7 +20,7 @@ import { club } from "@/data/club";
 import { getActiveProducts, getAllProducts } from "@/lib/products-store";
 import { getManualFixtures } from "@/lib/manual-fixtures-store";
 import { getMatchStats } from "@/lib/match-stats-store";
-import { resolveMatchType } from "@/lib/match-type";
+import { cupName, resolveMatchType } from "@/lib/match-type";
 import { sponsors } from "@/data/sponsors";
 import { teams } from "@/data/teams";
 import { resolveFixtures, resolveStandings } from "@/lib/sources";
@@ -108,10 +108,10 @@ export async function getFlagshipTeam(): Promise<Team | undefined> {
  */
 async function computeSeasonStats(
   slug: TeamSlug,
-): Promise<{ stats: PlayerSeasonStats[]; hasData: boolean }> {
+): Promise<{ stats: PlayerSeasonStats[]; hasData: boolean; cups: string[] }> {
   const team = teams.find((t) => t.slug === slug);
   const roster = team?.players ?? [];
-  if (roster.length === 0) return { stats: [], hasData: false };
+  if (roster.length === 0) return { stats: [], hasData: false, cups: [] };
 
   const [fixtures, store] = await Promise.all([getFixtures(slug), getMatchStats()]);
 
@@ -121,9 +121,17 @@ async function computeSeasonStats(
     map.set(p.name, {
       name: p.name,
       byType: { championnat: blank(), coupe: blank(), amical: blank() },
+      byCup: {},
       total: blank(),
     });
   }
+
+  // Coupes engagées (matchs joués ou à venir), dans l'ordre chronologique.
+  const cups = Array.from(
+    new Set(
+      fixtures.filter((f) => resolveMatchType(f) === "coupe").map((f) => cupName(f.competition)),
+    ),
+  );
 
   let hasData = false;
   for (const fixture of fixtures) {
@@ -139,13 +147,19 @@ async function computeSeasonStats(
       agg.byType[type].goals += goals;
       agg.byType[type].assists += assists;
       agg.byType[type].matches += 1;
+      if (type === "coupe") {
+        const cup = (agg.byCup[cupName(fixture.competition)] ??= blank());
+        cup.goals += goals;
+        cup.assists += assists;
+        cup.matches += 1;
+      }
       agg.total.goals += goals;
       agg.total.assists += assists;
       agg.total.matches += 1;
     }
   }
 
-  return { stats: roster.map((p) => map.get(p.name)!), hasData };
+  return { stats: roster.map((p) => map.get(p.name)!), hasData, cups };
 }
 
 /**
@@ -159,10 +173,12 @@ export async function getTeamStatsBundle(slug: TeamSlug): Promise<{
   players: Player[];
   seasonStats: PlayerSeasonStats[];
   hasMatchData: boolean;
+  /** Coupes jouées par l'équipe (un filtre Stats par coupe). */
+  cups: string[];
 }> {
   const team = await getTeam(slug);
   const roster = team?.players ?? [];
-  const { stats, hasData } = await computeSeasonStats(slug);
+  const { stats, hasData, cups } = await computeSeasonStats(slug);
 
   // Les stats viennent uniquement des feuilles de match : 0 partout tant
   // qu'aucun match n'est saisi (pas de repli sur les buts statiques).
@@ -171,7 +187,7 @@ export async function getTeamStatsBundle(slug: TeamSlug): Promise<{
     const t = byName.get(p.name);
     return { ...p, goals: t?.goals ?? 0, assists: t?.assists ?? 0, matches: t?.matches ?? 0 };
   });
-  return { team, players, seasonStats: stats, hasMatchData: hasData };
+  return { team, players, seasonStats: stats, hasMatchData: hasData, cups };
 }
 
 /** Statistiques rapides d'une équipe (effectif, total de buts). */

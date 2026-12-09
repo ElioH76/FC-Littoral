@@ -188,6 +188,7 @@ export default async function TeamPage({
             showStats={showStats}
             seasonStats={bundle.seasonStats}
             hasMatchData={bundle.hasMatchData}
+            cups={bundle.cups}
           />
         </div>
       </section>

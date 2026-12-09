@@ -266,6 +266,8 @@ export interface PlayerStatTotals {
 export interface PlayerSeasonStats {
   name: string;
   byType: Record<MatchType, PlayerStatTotals>;
+  /** Détail par coupe (clé = `cupName`), ex. "Coupe de Normandie". */
+  byCup: Record<string, PlayerStatTotals>;
   total: PlayerStatTotals;
 }
 

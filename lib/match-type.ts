@@ -24,6 +24,34 @@ export function resolveMatchType(
   return matchTypeFromCompetition(fixture.competition);
 }
 
+const SMALL_WORDS = new Set(["de", "du", "des", "la", "le", "les", "et", "d'", "l'"]);
+const ACCENTS: Record<string, string> = { andre: "André", rene: "René", federation: "Fédération" };
+
+/**
+ * Nom lisible d'une coupe, depuis le libellé FFF du match :
+ * "COUPE DE NORMANDIE SEN - 11teamsports • J3" → "Coupe de Normandie",
+ * "COUPE ANDRE CAILLOT • J1" → "Coupe André Caillot".
+ * Sert de clé pour séparer les coupes dans l'onglet Stats.
+ */
+export function cupName(competition: string): string {
+  const base = competition
+    .split("•")[0]
+    .split(" - ")[0] // sponsor ("- 11teamsports")
+    .replace(/\b(SENIORS?|SEN|SEM|U\d{1,2})\b/gi, "") // catégorie
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!base) return "Coupe";
+  return base
+    .toLowerCase()
+    .split(" ")
+    .map((w, i) => {
+      if (i > 0 && SMALL_WORDS.has(w)) return w;
+      if (!/[aeiouyéè]/.test(w)) return w.toUpperCase(); // sigle (DFSM…)
+      return ACCENTS[w] ?? w.charAt(0).toUpperCase() + w.slice(1);
+    })
+    .join(" ");
+}
+
 /**
  * Libellé court + habillage couleur (DA or / vert / neutre) par type.
  * - `badge` : la pastille (point + libellé).

@@ -38,6 +38,7 @@ export function TeamTabs({
   topScorerName,
   seasonStats,
   hasMatchData,
+  cups,
   showStats,
 }: {
   players: Player[];
@@ -46,6 +47,7 @@ export function TeamTabs({
   topScorerName?: string;
   seasonStats: PlayerSeasonStats[];
   hasMatchData: boolean;
+  cups: string[];
   /** Onglet Stats (buteurs / passeurs) : Seniors uniquement. */
   showStats: boolean;
 }) {
@@ -111,6 +113,7 @@ export function TeamTabs({
             clubName={clubName}
             seasonStats={seasonStats}
             hasMatchData={hasMatchData}
+            cups={cups}
           />
         )}
       </div>
@@ -359,12 +362,8 @@ function LoisirNote({ note }: { note?: string }) {
 
 /* ------------------------------- Stats -------------------------------- */
 
-const STAT_FILTERS: { key: "tous" | MatchType; label: string }[] = [
-  { key: "tous", label: "Tous" },
-  { key: "championnat", label: "Championnat" },
-  { key: "coupe", label: "Coupe" },
-  { key: "amical", label: "Amical" },
-];
+/** Filtre Stats : un type de match, ou une coupe précise (`cup:<nom>`). */
+type StatFilter = "tous" | MatchType | `cup:${string}`;
 
 function StatsPanel({
   players,
@@ -372,22 +371,40 @@ function StatsPanel({
   clubName,
   seasonStats,
   hasMatchData,
+  cups,
 }: {
   players: Player[];
   board: TeamSeason;
   clubName: string;
   seasonStats: PlayerSeasonStats[];
   hasMatchData: boolean;
+  cups: string[];
 }) {
-  const [filter, setFilter] = useState<"tous" | MatchType>("tous");
+  const [filter, setFilter] = useState<StatFilter>("tous");
+
+  // Une pastille par coupe (Coupe de Normandie, Coupe André Caillot…) ;
+  // « Coupe » générique s'il n'y en a aucune d'identifiée.
+  const filters: { key: StatFilter; label: string }[] = [
+    { key: "tous", label: "Tous" },
+    { key: "championnat", label: "Championnat" },
+    ...(cups.length > 0
+      ? cups.map((c) => ({ key: `cup:${c}` as StatFilter, label: c }))
+      : [{ key: "coupe" as StatFilter, label: "Coupe" }]),
+    { key: "amical", label: "Amical" },
+  ];
 
   // Aucune feuille de match saisie → aucune stat (état vide honnête).
   if (!hasMatchData) {
     return <NoStats />;
   }
 
+  const none = { goals: 0, assists: 0, matches: 0 };
   const pick = (s: PlayerSeasonStats) =>
-    filter === "tous" ? s.total : s.byType[filter];
+    filter === "tous"
+      ? s.total
+      : filter.startsWith("cup:")
+        ? s.byCup[filter.slice(4)] ?? none
+        : s.byType[filter as MatchType];
   const lines = seasonStats.map((s) => ({ name: s.name, ...pick(s) }));
 
   const totalGoals = lines.reduce((a, b) => a + b.goals, 0);
@@ -412,7 +429,7 @@ function StatsPanel({
     <div className="space-y-8">
       {/* Filtre par type de match */}
       <div className="flex flex-wrap gap-2">
-        {STAT_FILTERS.map((f) => (
+        {filters.map((f) => (
           <button
             key={f.key}
             type="button"
