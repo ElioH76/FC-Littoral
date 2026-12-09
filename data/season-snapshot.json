@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-09T12:48:25.144Z",
+  "syncedAt": "2026-12-09T18:07:09.720Z",
   "teams": {
     "seniors": {
       "fixtures": [
@@ -545,6 +545,8 @@
           "time": "14H00",
           "homeLogo": "/logo.png",
           "awayLogo": "https://cdn-transverse.azureedge.net/phlogos/BC565177.jpg",
+          "homeScore": 12,
+          "awayScore": 0,
           "venue": "Stade Municipal, ST JOUIN BRUNEVAL"
         },
         {
@@ -557,6 +559,8 @@
           "time": "14H00",
           "homeLogo": "/logo.png",
           "awayLogo": "https://cdn-transverse.azureedge.net/phlogos/BC590569.jpg",
+          "homeScore": 0,
+          "awayScore": 3,
           "venue": "Stade Municipal, ST JOUIN BRUNEVAL"
         },
         {
