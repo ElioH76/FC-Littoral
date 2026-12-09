@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import type { Player } from "@/types";
+import type { Player, StaffMember } from "@/types";
 import { cn } from "@/lib/utils";
 import { PlayerCard } from "@/components/cards/PlayerCard";
 import { Reveal } from "@/components/ui/reveal";
@@ -26,9 +26,12 @@ const byNumber = (a: Player, b: Player) => (a.number ?? 99) - (b.number ?? 99);
 
 export function Squad({
   players,
+  staff = [],
   topScorerName,
 }: {
   players: Player[];
+  /** Encadrement : bloc fixe, visible quel que soit le poste sélectionné. */
+  staff?: StaffMember[];
   topScorerName?: string;
 }) {
   // Répartition par poste (sans doublon), groupes non vides uniquement.
@@ -93,6 +96,25 @@ export function Squad({
           </Reveal>
         ))}
       </div>
+
+      {/* Staff (fixe, hors sous-onglets) */}
+      {staff.length > 0 && (
+        <div className="mt-12 border-t pt-8">
+          <h3 className="inline-flex items-center gap-2 border-b-2 border-gold py-2 font-display text-sm uppercase tracking-wide text-forest">
+            Staff
+            <span className="rounded-full bg-forest px-1.5 text-xs text-white">
+              {staff.length}
+            </span>
+          </h3>
+          <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            {staff.map((s, i) => (
+              <Reveal key={`staff-${s.name}`} delay={(i % 5) * 60}>
+                <PlayerCard player={{ name: s.name, position: s.role, photo: s.photo }} />
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

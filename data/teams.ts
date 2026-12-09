@@ -26,7 +26,7 @@ export const teams: Team[] = [
       { day: "Mercredi", time: "15h00 – 16h30", location: "Stade Maurice Avenel, Saint-Jouin-Bruneval" },
     ],
     staff: [
-      { name: "Vincent Routel", role: "Coach" },
+      { name: "Vincent Routel", role: "Coach", photo: "/coachs/vincent-routel.png" },
       { name: "José", role: "Dirigeant" },
       { name: "Nathanaël", role: "Dirigeant" },
       { name: "Pascal", role: "Dirigeant" },
@@ -74,8 +74,8 @@ export const teams: Team[] = [
       { day: "Jeudi", time: "19h00 – 21h00", location: "Stade François Maillot" },
     ],
     staff: [
-      { name: "Fabrice Chaif", role: "Coach" },
-      { name: "Vincent Routel", role: "Coach adjoint" },
+      { name: "Fabrice Chaif", role: "Coach", photo: "/coachs/fabrice-chaif.png" },
+      { name: "Vincent Routel", role: "Coach adjoint", photo: "/coachs/vincent-routel.png" },
     ],
     // Effectif synchronisé depuis joueurs.xlsx (feuille « Joueurs »).
     // Plus de numéros (amateur) ni de buts ici : les buts/passes sont saisis

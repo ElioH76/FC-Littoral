@@ -182,6 +182,7 @@ export default async function TeamPage({
         <div className="container">
           <TeamTabs
             players={players}
+            staff={team.staff}
             board={safeBoard}
             clubName={club.name}
             topScorerName={scorer?.name}

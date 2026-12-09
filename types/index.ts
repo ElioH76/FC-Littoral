@@ -35,6 +35,8 @@ export interface Player {
 export interface StaffMember {
   name: string;
   role: string;
+  /** Photo détourée (cadrage buste 3:4), ex. "/coachs/vincent-routel.png". */
+  photo?: string;
 }
 
 export interface TrainingSlot {

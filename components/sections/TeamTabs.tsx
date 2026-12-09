@@ -17,6 +17,7 @@ import type {
   MatchType,
   Player,
   PlayerSeasonStats,
+  StaffMember,
   Standing,
   TeamSeason,
   TeamSlug,
@@ -33,6 +34,7 @@ type TabKey = "effectif" | "classement" | "calendrier" | "stats";
 
 export function TeamTabs({
   players,
+  staff = [],
   board,
   clubName,
   topScorerName,
@@ -42,6 +44,8 @@ export function TeamTabs({
   showStats,
 }: {
   players: Player[];
+  /** Encadrement, affiché en fixe sous les cartes de l'onglet Effectif. */
+  staff?: StaffMember[];
   board: TeamSeason;
   clubName: string;
   topScorerName?: string;
@@ -91,7 +95,7 @@ export function TeamTabs({
       <div className="mt-8">
         {tab === "effectif" &&
           (players.length > 0 ? (
-            <Squad players={players} topScorerName={topScorerName} />
+            <Squad players={players} staff={staff} topScorerName={topScorerName} />
           ) : (
             <EmptyInfo />
           ))}
