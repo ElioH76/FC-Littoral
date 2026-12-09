@@ -158,7 +158,7 @@ function mapStandings(rows) {
     }));
 }
 
-async function syncTeam(t) {
+async function syncTeam(t, previous = []) {
   const poules = await resolvePoules(t.category, t.teamNumber);
   if (poules.length === 0) {
     console.warn(`  ⚠️  [${t.slug}] aucun engagement trouvé → vide`);
@@ -181,7 +181,10 @@ async function syncTeam(t) {
     side?.club?.cl_no === CLUB_ID &&
     side?.category_code === t.category &&
     side?.number === t.teamNumber;
-  const clubMatchs = await dofaList(`/clubs/${CLUB_ID}/matchs`).catch(() => []);
+  const clubMatchs = await dofaList(`/clubs/${CLUB_ID}/matchs`).catch((e) => {
+    console.warn(`  ⚠️  [${t.slug}] historique club indisponible (${e.message})`);
+    return [];
+  });
   rawMatchs.push(
     ...clubMatchs.filter(
       (m) => cps.has(m.competition?.cp_no) && (isUs(m.home) || isUs(m.away)),
@@ -198,8 +201,21 @@ async function syncTeam(t) {
       seen.add(id);
       return true;
     })
-    .map(mapFixture)
-    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+    .map(mapFixture);
+
+  // 🛡️ Un match JOUÉ ne disparaît jamais du snapshot : si la FFF ne le renvoie
+  // plus (tour de coupe passé, élimination, appel DOFA en échec…), on garde la
+  // version déjà connue. Sinon ses feuilles de match (stats) deviennent
+  // orphelines et les stats Coupe tombent à 0.
+  const fetchedIds = new Set(fixtures.map((f) => f.id));
+  const kept = previous.filter(
+    (f) => !fetchedIds.has(f.id) && f.homeScore != null && f.awayScore != null,
+  );
+  if (kept.length) {
+    console.log(`  ↺ [${t.slug}] ${kept.length} match(s) joué(s) conservé(s) du snapshot précédent`);
+    fixtures.push(...kept);
+  }
+  fixtures.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 
   // Classement : uniquement depuis la poule de CHAMPIONNAT (une coupe n'en a pas).
   const champ = poules.find((p) => p.type === "CH") ?? poules[0];
@@ -230,7 +246,9 @@ async function main() {
   }
 
   const teams = {};
-  for (const t of TEAMS) teams[t.slug] = await syncTeam(t);
+  for (const t of TEAMS) {
+    teams[t.slug] = await syncTeam(t, existingTeams[t.slug]?.fixtures ?? []);
+  }
 
   // On ne réécrit / ne pousse QUE si les vraies données ont changé (on ignore
   // `syncedAt` : sinon chaque run créerait un commit + déploiement inutile).

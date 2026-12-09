@@ -20,6 +20,7 @@ import { club } from "@/data/club";
 import { getActiveProducts, getAllProducts } from "@/lib/products-store";
 import { getManualFixtures } from "@/lib/manual-fixtures-store";
 import { getMatchStats } from "@/lib/match-stats-store";
+import { resolveMatchType } from "@/lib/match-type";
 import { sponsors } from "@/data/sponsors";
 import { teams } from "@/data/teams";
 import { resolveFixtures, resolveStandings } from "@/lib/sources";
@@ -129,7 +130,7 @@ async function computeSeasonStats(
     const sheet = store[fixture.id];
     if (!sheet || sheet.players.length === 0) continue;
     hasData = true;
-    const type: MatchType = fixture.type ?? "championnat";
+    const type: MatchType = resolveMatchType(fixture);
     for (const line of sheet.players) {
       const agg = map.get(line.name);
       if (!agg) continue; // joueur hors effectif → ignoré
