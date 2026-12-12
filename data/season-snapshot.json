@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-09T18:07:09.720Z",
+  "syncedAt": "2026-12-12T13:34:44.776Z",
   "teams": {
     "seniors": {
       "fixtures": [
@@ -46,16 +46,6 @@
           "venue": "STADE FRANÇOIS MAILLOT, HEUQUEVILLE"
         },
         {
-          "id": "56447765",
-          "date": "2026-09-27",
-          "home": "F.C. Littoral",
-          "away": "—",
-          "competition": "SENIORS APRÈS-MIDI D4 • J11",
-          "type": "championnat",
-          "time": "15H00",
-          "homeLogo": "/logo.png"
-        },
-        {
           "id": "79632864",
           "date": "2026-09-27",
           "home": "F.C. Littoral",
@@ -68,6 +58,16 @@
           "homeScore": 1,
           "awayScore": 0,
           "venue": "STADE FRANÇOIS MAILLOT, HEUQUEVILLE"
+        },
+        {
+          "id": "56447765",
+          "date": "2026-09-27",
+          "home": "F.C. Littoral",
+          "away": "—",
+          "competition": "SENIORS APRÈS-MIDI D4 • J11",
+          "type": "championnat",
+          "time": "15H00",
+          "homeLogo": "/logo.png"
         },
         {
           "id": "56447712",
