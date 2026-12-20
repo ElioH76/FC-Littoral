@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-13T17:30:11.148Z",
+  "syncedAt": "2026-12-20T11:34:50.095Z",
   "teams": {
     "seniors": {
       "fixtures": [
@@ -582,6 +582,17 @@
       "standings": [
         {
           "rank": 1,
+          "team": "USF FECAMP",
+          "played": 7,
+          "won": 5,
+          "drawn": 0,
+          "lost": 2,
+          "goalsFor": 37,
+          "goalsAgainst": 28,
+          "points": 22
+        },
+        {
+          "rank": 2,
           "team": "ES INTERC ST ANTOINE",
           "played": 6,
           "won": 5,
@@ -592,7 +603,7 @@
           "points": 21
         },
         {
-          "rank": 2,
+          "rank": 3,
           "team": "ES YPREVILLAISE",
           "played": 7,
           "won": 4,
@@ -600,17 +611,6 @@
           "lost": 2,
           "goalsFor": 18,
           "goalsAgainst": 14,
-          "points": 18
-        },
-        {
-          "rank": 3,
-          "team": "USF FECAMP",
-          "played": 6,
-          "won": 4,
-          "drawn": 0,
-          "lost": 2,
-          "goalsFor": 26,
-          "goalsAgainst": 28,
           "points": 18
         },
         {
@@ -649,13 +649,13 @@
         {
           "rank": 7,
           "team": "ENT.ASL.ASBZ.FCH",
-          "played": 6,
+          "played": 7,
           "won": 2,
           "drawn": 0,
-          "lost": 4,
+          "lost": 5,
           "goalsFor": 16,
-          "goalsAgainst": 25,
-          "points": 12
+          "goalsAgainst": 36,
+          "points": 13
         },
         {
           "rank": 8,
