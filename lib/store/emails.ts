@@ -113,7 +113,7 @@ function laterText(order: StoreOrder, settings: StoreSettings): string {
 function withdrawalText(order: StoreOrder): string {
   const all = order.items.every((i) => i.printName || i.printNumber);
   const right = all
-    ? "Vos articles sont personnalisés : ils ne sont ni repris ni échangés, sauf défaut."
+    ? "Vos articles sont personnalisés : ils ne sont ni repris ni échangés, sauf erreur de notre part ou défaut."
     : `Pour les articles sans flocage, vous pouvez changer d'avis jusqu'à 14 jours après réception : <a href="${site()}/boutique/retractation" style="color:#EAC451">renoncer au contrat ici</a>.`;
   return `<p style="line-height:1.5;color:#B9BBB3">${right} Tous les articles restent couverts par les garanties légales. Détails dans les <a href="${site()}/boutique/cgv" style="color:#EAC451">conditions générales de vente</a>.</p>`;
 }

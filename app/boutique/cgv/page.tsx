@@ -92,11 +92,17 @@ export default function TermsPage() {
             </p>
             <h2 id="retractation" className="scroll-mt-44">7. Retours et droit de rétractation</h2>
             <p>
+              <strong>Erreur de notre part.</strong> Mauvaise taille envoyée, flocage différent de
+              votre commande, article abîmé ou défectueux : vous êtes remboursé intégralement, ou
+              l&apos;article est remplacé si vous le préférez, sans aucun frais. Écrivez à {email}{" "}
+              avec votre numéro de commande et une photo.
+            </p>
+            <p>
               <strong>Articles personnalisés.</strong> Un article floqué avec un nom ou un numéro
               est fabriqué selon votre demande. Il n&apos;est ni repris, ni échangé, ni remboursé, même
               en cas d&apos;erreur de taille ou de saisie de votre part : le droit de rétractation ne
-              s&apos;applique pas (article L221-28 du Code de la consommation). Seule exception : un
-              défaut ou une erreur du vendeur, couverts par les garanties de l&apos;article 8.
+              s&apos;applique pas (article L221-28 du Code de la consommation). Seules exceptions : une
+              erreur de notre part ou un défaut.
             </p>
             <p>
               <strong>Articles sans flocage.</strong> Vous pouvez changer d&apos;avis sans donner de

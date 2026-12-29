@@ -193,7 +193,8 @@ export function ProductDetail({
                 </div>
                 <p id="flocage-aide" className="mt-2 text-sm text-bone-dim">
                   {PRINT_NAME_MAX} lettres et 2 chiffres maximum. Vérifiez bien la taille et le
-                  flocage : un maillot floqué n&apos;est ni repris ni échangé, sauf défaut.
+                  flocage : un maillot floqué n&apos;est ni repris ni échangé, sauf erreur de notre part ou
+                  défaut.
                 </p>
                 {/* Sur téléphone, la photo est trop haut pour être vue pendant la saisie. */}
                 {back >= 0 && printed && (

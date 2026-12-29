@@ -662,6 +662,7 @@ test("pages légales : accessibles, champs manquants signalés, valeurs de l'adm
   assert.match(cgv, /Médiateur test/);
   assert.match(cgv, /renoncer au contrat ici/);
   assert.match(cgv, /ni repris, ni échangé/);
+  assert.match(cgv, /Erreur de notre part/);
   assert.match(cgv, /dès l(&#x27;|')expédition de votre commande/);
   assert.match(await get("maillot-domicile-2026-2027"), /Guide des tailles/);
   assert.match(cgv, /L\. 217-1 à L\. 217-32/);
