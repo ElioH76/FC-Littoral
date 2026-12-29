@@ -55,11 +55,15 @@ Commande FCL-1001, deux maillots à 45 €, sur ordinateur :
 - commission du club : 10 € ;
 - remboursement d'un maillot depuis l'admin : 45 € rendus, commission ramenée à 5 €.
 
-Les événements étaient transmis par `npm run stripe:ecoute`, pas par un webhook en ligne.
+Les événements étaient transmis par `npm run stripe:ecoute`.
+
+Sur le site de dev (Vercel et Neon), même jour : maillot extérieur floqué, carte
+4000 0027 6000 3184 avec 3D Secure validé, 45 € payés. Stripe a appelé le webhook
+en ligne et la commande est passée « payée ». Commande envoyée directement au
+serveur, sans remplir le formulaire en ligne.
 
 ## Non testé
 
-- Un webhook appelé directement par Stripe sur un site en ligne.
-- 3D Secure et litiges sur le vrai Stripe de test.
+- 3D Secure refusé et litiges sur le vrai Stripe de test.
+- Un remboursement depuis l'admin en ligne.
 - L'envoi réel d'e-mails par Resend et l'envoi de photos vers Vercel Blob.
-- Un déploiement sur Vercel avec Neon.
