@@ -6,6 +6,7 @@ import { ProductCard } from "@/components/boutique/precommande/ProductCard";
 import { Countdown, MinimumProgress } from "@/components/boutique/precommande/sale";
 import { Button } from "@/components/ui/button";
 import type { Storefront } from "@/lib/store/catalog";
+import { DELIVERY_LATER } from "@/lib/store/format";
 import { CATEGORIES, type PublicSettings } from "@/lib/store/types";
 
 export function StoreHome({ store }: { store: Storefront }) {
@@ -106,7 +107,7 @@ export function StoreHome({ store }: { store: Storefront }) {
                   ? `À partir de ${settings.minimumQuantity} maillots, la commande part chez le fournisseur. Sinon, tout le monde est remboursé.`
                   : "À la date limite, toutes les commandes sont regroupées pour le fournisseur.",
               ],
-              ["Vous êtes prévenu", settings.deliveryEstimate || "Dès que les articles arrivent, vous recevez les informations de remise."],
+              ["Vous êtes prévenu", settings.deliveryEstimate || DELIVERY_LATER],
             ].map(([title, detail], i) => (
               <li key={title} className="flex gap-5 py-5">
                 <span className="font-display text-3xl leading-none text-gold-bright" aria-hidden>

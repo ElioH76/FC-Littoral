@@ -137,6 +137,13 @@ export function ProductDetail({
                     Choisissez une taille pour continuer.
                   </p>
                 )}
+                {product.personalization && (
+                  <p className="mt-3 max-w-md text-sm leading-relaxed text-bone-dim">
+                    <strong className="text-bone">Guide des tailles.</strong> Vous aimez le maillot
+                    près du corps ? Prenez votre taille habituelle. Vous le préférez plus ample ?
+                    Prenez une taille au-dessus.
+                  </p>
+                )}
               </fieldset>
             )}
 
@@ -185,8 +192,8 @@ export function ProductDetail({
                   </div>
                 </div>
                 <p id="flocage-aide" className="mt-2 text-sm text-bone-dim">
-                  {PRINT_NAME_MAX} lettres et 2 chiffres maximum. Vérifiez bien : un maillot floqué
-                  n&apos;est pas concerné par le droit de rétractation.
+                  {PRINT_NAME_MAX} lettres et 2 chiffres maximum. Vérifiez bien la taille et le
+                  flocage : un maillot floqué n&apos;est ni repris ni échangé, sauf défaut.
                 </p>
                 {/* Sur téléphone, la photo est trop haut pour être vue pendant la saisie. */}
                 {back >= 0 && printed && (

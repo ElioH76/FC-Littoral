@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { Info, LegalPage } from "@/components/boutique/precommande/LegalPage";
 import { GARANTIE_LEGALE } from "@/data/textes-legaux";
-import { formatCents, formatDateTime } from "@/lib/store/format";
+import { DELIVERY_LATER, PICKUP_LATER, formatCents, formatDateTime } from "@/lib/store/format";
 
 export const metadata: Metadata = { title: "Conditions générales de vente" };
 export const revalidate = 3600;
@@ -73,13 +73,13 @@ export default function TermsPage() {
             <ul>
               {s.pickupEnabled && (
                 <li>
-                  Retrait au club, gratuit : <Info value={s.pickupDetails} label="Lieu et modalités" />
+                  Retrait au club, gratuit : {s.pickupDetails || PICKUP_LATER}
                 </li>
               )}
               {s.shippingEnabled && s.shippingFeeCents != null && (
                 <li>Livraison à domicile, en France : {formatCents(s.shippingFeeCents)}.</li>
               )}
-              <li>Délai : <Info value={s.deliveryEstimate} label="Délai de remise" /></li>
+              <li>{s.deliveryEstimate || DELIVERY_LATER}</li>
             </ul>
             <p>
               Vous êtes prévenu par e-mail à chaque étape : fabrication, expédition, puis arrivée au
@@ -90,15 +90,16 @@ export default function TermsPage() {
               supplémentaire raisonnable. S&apos;il ne le fait pas, vous pouvez annuler la commande
               par écrit. Vous êtes alors remboursé en totalité dans les 14 jours.
             </p>
-            <h2 id="retractation" className="scroll-mt-44">7. Droit de rétractation</h2>
+            <h2 id="retractation" className="scroll-mt-44">7. Retours et droit de rétractation</h2>
             <p>
               <strong>Articles personnalisés.</strong> Un article floqué avec un nom ou un numéro
-              est fabriqué selon votre demande : le droit de rétractation ne s&apos;applique pas
-              (article L221-28 du Code de la consommation). Les garanties de l&apos;article 8
-              restent valables.
+              est fabriqué selon votre demande. Il n&apos;est ni repris, ni échangé, ni remboursé, même
+              en cas d&apos;erreur de taille ou de saisie de votre part : le droit de rétractation ne
+              s&apos;applique pas (article L221-28 du Code de la consommation). Seule exception : un
+              défaut ou une erreur du vendeur, couverts par les garanties de l&apos;article 8.
             </p>
             <p>
-              <strong>Autres articles.</strong> Vous pouvez changer d&apos;avis sans donner de
+              <strong>Articles sans flocage.</strong> Vous pouvez changer d&apos;avis sans donner de
               raison, dès la commande et jusqu&apos;à 14 jours après réception. Pour cela, au choix :
             </p>
             <ul>

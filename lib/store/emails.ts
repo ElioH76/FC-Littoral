@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 
 import { SITE_URL } from "@/lib/seo";
 import { db, type Queryable, type Row } from "@/lib/store/db";
-import { formatCents, formatDateTime, printLabel } from "@/lib/store/format";
+import { DELIVERY_LATER, PICKUP_LATER, formatCents, formatDateTime, printLabel } from "@/lib/store/format";
 import {
   DELIVERY_MODE_LABELS,
   type Stage,
@@ -100,11 +100,20 @@ function site(): string {
   return VERCEL_ENV === "preview" && VERCEL_BRANCH_URL ? `https://${VERCEL_BRANCH_URL}` : SITE_URL;
 }
 
+/** Retrait et délai pas encore connus : annoncer comment le client sera prévenu. */
+function laterText(order: StoreOrder, settings: StoreSettings): string {
+  const parts = [
+    order.deliveryMode === "pickup" && !settings.pickupDetails && PICKUP_LATER,
+    !settings.deliveryEstimate && DELIVERY_LATER,
+  ].filter(Boolean);
+  return parts.length ? `<p style="line-height:1.5">${parts.join(" ")}</p>` : "";
+}
+
 /** Droit de rétractation, rappelé sur un support que le client peut garder. */
 function withdrawalText(order: StoreOrder): string {
   const all = order.items.every((i) => i.printName || i.printNumber);
   const right = all
-    ? "Vos articles sont personnalisés : le droit de rétractation ne s'applique pas."
+    ? "Vos articles sont personnalisés : ils ne sont ni repris ni échangés, sauf défaut."
     : `Pour les articles sans flocage, vous pouvez changer d'avis jusqu'à 14 jours après réception : <a href="${site()}/boutique/retractation" style="color:#EAC451">renoncer au contrat ici</a>.`;
   return `<p style="line-height:1.5;color:#B9BBB3">${right} Tous les articles restent couverts par les garanties légales. Détails dans les <a href="${site()}/boutique/cgv" style="color:#EAC451">conditions générales de vente</a>.</p>`;
 }
@@ -209,7 +218,7 @@ export async function queueOrderEmails(q: Queryable, order: StoreOrder, settings
     `[TEST] Paiement accepté : commande ${order.number} validée`,
     layout(
       "Paiement accepté, commande validée",
-      `<p style="line-height:1.5">Bonjour ${esc(order.firstName)}, merci ! Votre paiement est accepté et votre commande <b>${esc(order.number)}</b> est validée. Nous vous écrirons à chaque étape.</p>${orderTable(order)}${deliveryText(order, settings)}${minimumText(settings)}${withdrawalText(order)}`,
+      `<p style="line-height:1.5">Bonjour ${esc(order.firstName)}, merci ! Votre paiement est accepté et votre commande <b>${esc(order.number)}</b> est validée. Nous vous écrirons à chaque étape.</p>${orderTable(order)}${deliveryText(order, settings)}${minimumText(settings)}${laterText(order, settings)}${withdrawalText(order)}`,
       settings,
     ),
   );

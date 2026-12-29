@@ -7,6 +7,7 @@ import { ClearCart, PaymentWatcher } from "@/components/boutique/precommande/Pay
 import { StoreShell } from "@/components/boutique/precommande/StoreShell";
 import { getStorefront } from "@/lib/store/catalog";
 import { storeEnabled } from "@/lib/store/db";
+import { DELIVERY_LATER, PICKUP_LATER } from "@/lib/store/format";
 import { getOrderByToken } from "@/lib/store/orders";
 
 export const metadata: Metadata = {
@@ -66,8 +67,7 @@ export default async function ConfirmationPage({ searchParams }: Props) {
           <p className="mt-1 font-display text-4xl text-gold-bright">{order.number}</p>
           <p className="mt-6 max-w-prose text-bone-dim">
             {order.deliveryMode === "pickup"
-              ? settings?.pickupDetails ||
-                "Retrait au club : le lieu et la date vous seront communiqués."
+              ? settings?.pickupDetails || `Retrait au club. ${PICKUP_LATER}`
               : "Livraison à l'adresse indiquée lors de la commande."}
           </p>
           {!refunded && settings && settings.minimumQuantity > 0 && order.deliveryStatus === "en_attente" && (
@@ -76,8 +76,8 @@ export default async function ConfirmationPage({ searchParams }: Props) {
               vous êtes remboursé intégralement.
             </p>
           )}
-          {settings?.deliveryEstimate && (
-            <p className="mt-2 text-bone-dim">{settings.deliveryEstimate}</p>
+          {!refunded && order.deliveryStatus === "en_attente" && (
+            <p className="mt-2 text-bone-dim">{settings?.deliveryEstimate || DELIVERY_LATER}</p>
           )}
           {contact && (
             <p className="mt-4 text-bone-dim">

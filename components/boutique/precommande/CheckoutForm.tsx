@@ -9,7 +9,7 @@ import { CartSkeleton, EmptyCart } from "@/components/boutique/precommande/CartV
 import { SaleNotice, useSale } from "@/components/boutique/precommande/sale";
 import { FormField, inputClass, squared } from "@/components/boutique/precommande/ui";
 import { Button } from "@/components/ui/button";
-import { formatCents, printLabel } from "@/lib/store/format";
+import { DELIVERY_LATER, PICKUP_LATER, formatCents, printLabel } from "@/lib/store/format";
 import type { DeliveryMode, PublicSettings, StoreProduct } from "@/lib/store/types";
 import { cn } from "@/lib/utils";
 
@@ -238,7 +238,7 @@ export function CheckoutForm({
                 title="Retrait au club"
                 price="Gratuit"
                 detail={
-                  settings.pickupDetails || "Le lieu et la date vous seront communiqués."
+                  settings.pickupDetails || PICKUP_LATER
                 }
               />
             )}
@@ -254,9 +254,7 @@ export function CheckoutForm({
               />
             )}
           </div>
-          {settings.deliveryEstimate && (
-            <p className="mt-3 text-sm text-bone-dim">{settings.deliveryEstimate}</p>
-          )}
+          <p className="mt-3 text-sm text-bone-dim">{settings.deliveryEstimate || DELIVERY_LATER}</p>
           {mode === "shipping" && (
             <div className="mt-6 grid gap-5 sm:grid-cols-[160px_1fr]">
               <FormField id="line1" label="Adresse" error={errors.line1} className="sm:col-span-2">

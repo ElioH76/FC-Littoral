@@ -198,7 +198,9 @@ commandes, les webhooks et l'admin.
       l'article R221-1 (formulaire de rétractation).
 - [ ] Adhérer à un médiateur de la consommation et indiquer ses coordonnées.
 - [ ] Confirmer retrait, livraison, frais et délais avec le fournisseur.
-- [ ] Confirmer avec le fournisseur si le minimum de 20 vaut pour l'ensemble ou par modèle.
+- [x] Minimum de 20 : au total, tous modèles confondus.
+- [ ] Annoncer un délai ou une date de remise : sans délai annoncé, la loi retient 30 jours.
+- [ ] Renseigner lieu et horaires de retrait avant de cliquer sur « Prévenir du retrait ».
 - [ ] Passer les virements Stripe de Lemnos en manuel.
 - [ ] Confirmer les tailles et la limite de 15 lettres du flocage.
 - [ ] Tester avec de vraies clés de TEST Stripe, dont une carte refusée.
