@@ -673,7 +673,7 @@ test("pages légales : accessibles, champs manquants signalés, valeurs de l'adm
   assert.match(strict, /Erreur de notre part/);
   await t.sql("UPDATE products SET active = true WHERE NOT personalization");
   assert.match(cgv, /Erreur de notre part/);
-  assert.match(cgv, /45 jours maximum/);
+  assert.match(cgv, /environ 45 jours/);
   assert.match(cgv, /dès l(&#x27;|')expédition de votre commande/);
   assert.match(await get("maillot-domicile-2026-2027"), /Guide des tailles/);
   assert.match(cgv, /L\. 217-1 à L\. 217-32/);

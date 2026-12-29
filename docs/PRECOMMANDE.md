@@ -199,7 +199,8 @@ commandes, les webhooks et l'admin.
 - [ ] Adhérer à un médiateur de la consommation et indiquer ses coordonnées.
 - [ ] Confirmer retrait, livraison, frais et délais avec le fournisseur.
 - [x] Minimum de 20 : au total, tous modèles confondus.
-- [ ] Annoncer un délai ou une date de remise : sans délai annoncé, la loi retient 30 jours.
+- [ ] Délai de remise : estimation de 45 jours après l'expédition, sans date (choix du vendeur).
+      À préciser dès que le fournisseur donne une date : sans délai précis, la loi retient 30 jours.
 - [ ] Renseigner lieu et horaires de retrait avant de cliquer sur « Prévenir du retrait ».
 - [ ] Passer les virements Stripe de Lemnos en manuel.
 - [ ] Confirmer les tailles et la limite de 15 lettres du flocage.

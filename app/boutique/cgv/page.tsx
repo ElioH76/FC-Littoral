@@ -84,6 +84,11 @@ export default function TermsPage() {
               <li>{s.deliveryEstimate || DELIVERY_LATER}</li>
             </ul>
             <p>
+              Il s&apos;agit d&apos;une précommande : la fabrication ne commence qu&apos;après la
+              clôture des ventes. La remise a donc lieu plus de 30 jours après votre commande, ce que
+              vous acceptez en la passant.
+            </p>
+            <p>
               Vous êtes prévenu par e-mail à chaque étape : fabrication, expédition, puis arrivée au
               stade en cas de retrait.
             </p>
