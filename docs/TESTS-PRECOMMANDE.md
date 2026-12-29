@@ -70,4 +70,7 @@ serveur, sans remplir le formulaire en ligne.
 
 - 3D Secure refusé et litiges sur le vrai Stripe de test.
 - Un remboursement depuis l'admin en ligne.
-- L'envoi réel d'e-mails par Resend et l'envoi de photos vers Vercel Blob.
+- L'envoi de photos vers Vercel Blob.
+- Les e-mails de production, d'expédition, de retrait et d'annulation avec le vrai
+  Resend. Celui de paiement accepté est parti du site de dev et a été livré à
+  l'adresse d'essai de Resend, pas encore à une vraie boîte mail.
