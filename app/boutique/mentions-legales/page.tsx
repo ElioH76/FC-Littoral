@@ -31,7 +31,15 @@ export default function LegalNoticePage() {
             perçoit une commission sur les ventes. Il n&apos;encaisse pas les commandes.
           </p>
           <h2>Hébergement</h2>
-          <p>Vercel Inc. (<a href="https://vercel.com">vercel.com</a>).</p>
+          <p>
+            Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis (
+            <a href="https://vercel.com">vercel.com</a>).
+          </p>
+          <h2>Propriété intellectuelle</h2>
+          <p>
+            Le nom et le blason du FC Littoral appartiennent au club. Les textes, photos et visuels de
+            la collection ne peuvent pas être réutilisés sans l&apos;accord de leur propriétaire.
+          </p>
           <h2>Paiement</h2>
           <p>Les paiements par carte sont traités par Stripe.</p>
         </>

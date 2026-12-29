@@ -170,6 +170,20 @@ et lisibles dans la fiche commande. Le domaine de l'expéditeur doit être véri
 Resend par des enregistrements DNS. L'offre gratuite est limitée à 100 e-mails par
 jour : au-delà, relancer le lendemain.
 
+### Pages légales et rétractation
+
+Les coordonnées du vendeur se saisissent dans **Paramètres** et s'affichent aussitôt
+dans les CGV, la confidentialité et les mentions légales. Un champ vide y apparaît
+« à compléter ». Ne pas les écrire dans le code : le dépôt est public.
+
+`/boutique/retractation` permet de renoncer à un achat en ligne, en deux étapes, pour
+les articles sans flocage. Le client reçoit un accusé de réception daté et le vendeur
+une alerte. Rien n'est remboursé automatiquement : le faire depuis la fiche commande.
+
+`data/textes-legaux.ts` contient l'encadré réglementaire sur les garanties. Il a été
+comparé à la copie publiée par un vendeur, pas à Légifrance, qui refuse la lecture
+automatique. Même réserve pour le formulaire type de rétractation des CGV.
+
 ## 6. Ressources Vercel
 
 Pages publiques en cache, régénérées à chaque modification dans l'admin ou au plus
@@ -180,6 +194,9 @@ commandes, les webhooks et l'admin.
 
 - [ ] Compléter les informations légales de Lemnos, et faire relire CGV et
       politique de confidentialité (ce sont des projets de texte).
+- [ ] Recontrôler sur Légifrance l'annexe de l'article D211-2 (garanties) et celle de
+      l'article R221-1 (formulaire de rétractation).
+- [ ] Adhérer à un médiateur de la consommation et indiquer ses coordonnées.
 - [ ] Confirmer retrait, livraison, frais et délais avec le fournisseur.
 - [ ] Confirmer avec le fournisseur si le minimum de 20 vaut pour l'ensemble ou par modèle.
 - [ ] Passer les virements Stripe de Lemnos en manuel.

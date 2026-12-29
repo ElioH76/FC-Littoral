@@ -123,7 +123,9 @@ export function SettingsForm({ settings }: { settings: StoreSettings }) {
         <Labeled label="E-mail">{input(s.legal.email, (v) => legal("email", v), { type: "email" })}</Labeled>
         <Labeled label="Téléphone">{input(s.legal.phone, (v) => legal("phone", v))}</Labeled>
         <Labeled label="TVA" hint="Numéro, ou mention de franchise applicable.">{input(s.legal.vat, (v) => legal("vat", v))}</Labeled>
-        <Labeled label="Médiateur de la consommation">{input(s.legal.mediator, (v) => legal("mediator", v))}</Labeled>
+        <Labeled label="Médiateur de la consommation" hint="Nom, adresse postale et site internet." className="sm:col-span-2">
+          <textarea className={area} rows={3} value={s.legal.mediator} onChange={(e) => legal("mediator", e.target.value)} />
+        </Labeled>
       </Group>
 
       <p className="text-sm text-bone-dim">

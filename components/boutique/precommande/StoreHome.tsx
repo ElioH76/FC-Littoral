@@ -141,6 +141,8 @@ export function LegalLinks({
       <Link href="/boutique/cgv" className={link}>Conditions générales de vente</Link>
       <Link href="/boutique/confidentialite" className={link}>Confidentialité</Link>
       <Link href="/boutique/mentions-legales" className={link}>Vendeur et mentions légales</Link>
+      {/* Libellé imposé pour la rétractation en ligne : ne pas le reformuler. */}
+      <Link href="/boutique/retractation" className={link}>Renoncer au contrat ici</Link>
       {contactEmail && (
         <a href={`mailto:${contactEmail}`} className={link}>Contacter la boutique</a>
       )}

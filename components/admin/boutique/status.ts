@@ -25,6 +25,7 @@ export const DELIVERY_TONES: Record<DeliveryStatus, Tone> = {
 
 /** Libellés du journal des opérations. */
 export const AUDIT_LABELS: Record<string, string> = {
+  "retractation.demandee": "Rétractation demandée par le client",
   "boutique.initialisee": "Boutique initialisée",
   "boutique.etat": "État de la boutique changé",
   "parametres.modifies": "Paramètres modifiés",

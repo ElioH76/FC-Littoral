@@ -2,6 +2,7 @@ import "server-only";
 
 import { randomUUID } from "node:crypto";
 
+import { SITE_URL } from "@/lib/seo";
 import { db, type Queryable, type Row } from "@/lib/store/db";
 import { formatCents, formatDateTime, printLabel } from "@/lib/store/format";
 import {
@@ -93,6 +94,58 @@ function minimumText(settings: StoreSettings): string {
   return `<p style="line-height:1.5;color:#B9BBB3">Les maillots sont fabriqués si au moins ${settings.minimumQuantity} sont commandés${settings.closesAt ? ` avant le ${formatDateTime(settings.closesAt)}` : ""}. Sinon, votre commande est annulée et intégralement remboursée.</p>`;
 }
 
+/** Adresse du site dans les e-mails : le site de dev renvoie vers lui-même. */
+function site(): string {
+  const { VERCEL_ENV, VERCEL_BRANCH_URL } = process.env;
+  return VERCEL_ENV === "preview" && VERCEL_BRANCH_URL ? `https://${VERCEL_BRANCH_URL}` : SITE_URL;
+}
+
+/** Droit de rétractation, rappelé sur un support que le client peut garder. */
+function withdrawalText(order: StoreOrder): string {
+  const all = order.items.every((i) => i.printName || i.printNumber);
+  const right = all
+    ? "Vos articles sont personnalisés : le droit de rétractation ne s'applique pas."
+    : `Pour les articles sans flocage, vous pouvez changer d'avis jusqu'à 14 jours après réception : <a href="${site()}/boutique/retractation" style="color:#EAC451">renoncer au contrat ici</a>.`;
+  return `<p style="line-height:1.5;color:#B9BBB3">${right} Tous les articles restent couverts par les garanties légales. Détails dans les <a href="${site()}/boutique/cgv" style="color:#EAC451">conditions générales de vente</a>.</p>`;
+}
+
+/** Rétractation en ligne : accusé de réception daté, et alerte au vendeur. */
+export async function queueWithdrawalEmails(
+  q: Queryable,
+  order: StoreOrder,
+  w: { name: string; email: string; items: string; declaredAt: string },
+  settings: StoreSettings,
+) {
+  const content = `<p style="line-height:1.5">Nom : <b>${esc(w.name)}</b><br>Commande : <b>${esc(order.number)}</b><br>E-mail : ${esc(w.email)}<br>Articles concernés : ${esc(w.items || "tous les articles sans flocage")}<br>Déclaration reçue le <b>${formatDateTime(w.declaredAt)}</b> (heure de Paris)</p>`;
+  await queue(
+    q,
+    order.id,
+    "retractation",
+    order.email,
+    `[TEST] Commande ${order.number} : rétractation enregistrée`,
+    layout(
+      "Accusé de réception de votre rétractation",
+      `<p style="line-height:1.5">Bonjour ${esc(order.firstName)}, nous avons bien reçu votre déclaration de rétractation :</p>${content}<p style="line-height:1.5">Le vendeur vous écrira pour le retour et le remboursement. Les articles personnalisés ne sont pas concernés.</p>`,
+      settings,
+    ),
+  );
+  const seller = settings.notificationEmail || settings.contactEmail || settings.legal.email;
+  if (seller) {
+    await queue(
+      q,
+      order.id,
+      "retractation_admin",
+      seller,
+      `[TEST] Rétractation demandée : commande ${order.number}`,
+      layout(
+        `Rétractation : commande ${order.number}`,
+        `${content}${orderTable(order)}<p style="line-height:1.5">À faire sous 14 jours : rembourser depuis la fiche de la commande. Le remboursement peut attendre le retour de l'article s'il a déjà été remis.</p>`,
+        settings,
+      ),
+    );
+  }
+}
+
 /** Motif enregistré quand le minimum de vente n'est pas atteint. */
 export const NOT_ENOUGH_SALES = "Pas assez de ventes";
 
@@ -156,7 +209,7 @@ export async function queueOrderEmails(q: Queryable, order: StoreOrder, settings
     `[TEST] Paiement accepté : commande ${order.number} validée`,
     layout(
       "Paiement accepté, commande validée",
-      `<p style="line-height:1.5">Bonjour ${esc(order.firstName)}, merci ! Votre paiement est accepté et votre commande <b>${esc(order.number)}</b> est validée. Nous vous écrirons à chaque étape.</p>${orderTable(order)}${deliveryText(order, settings)}${minimumText(settings)}`,
+      `<p style="line-height:1.5">Bonjour ${esc(order.firstName)}, merci ! Votre paiement est accepté et votre commande <b>${esc(order.number)}</b> est validée. Nous vous écrirons à chaque étape.</p>${orderTable(order)}${deliveryText(order, settings)}${minimumText(settings)}${withdrawalText(order)}`,
       settings,
     ),
   );

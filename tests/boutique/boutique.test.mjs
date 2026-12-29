@@ -620,6 +620,52 @@ test("suivi : un e-mail au client à chaque étape, une seule fois", { timeout: 
   await settings(data);
 });
 
+test("rétractation en ligne : accusé daté, une seule fois, articles floqués exclus", async () => {
+  const declare = async (body) => {
+    const r = await fetch(`${SITE}/api/boutique/retractation`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+    });
+    return { status: r.status, ...(await r.json()) };
+  };
+  const who = customer(70);
+  const plain = await buy({ items: [line("maillot-domicile-2026-2027", "M")], total: 4500, who });
+  const printed = await buy({ items: [line("maillot-domicile-2026-2027", "M", 1, "Hardouin", "7")], total: 4500, who });
+  const body = { name: "Client <test>", number: plain.order.number, email: plain.order.email, confirm: true };
+
+  assert.equal((await declare({ ...body, confirm: false })).status, 422);
+  assert.equal((await declare({ ...body, email: "autre@example.com" })).status, 404);
+  assert.equal((await declare({ ...body, number: printed.order.number })).code, "personalized");
+  const about = () => t.mail.sent.filter((m) => /rétractation/i.test(m.subject) && m.subject.includes(plain.order.number));
+  assert.equal(about().length, 0);
+
+  const first = await declare({ ...body, number: plain.order.number.toLowerCase(), email: plain.order.email.toUpperCase() });
+  assert.equal(first.status, 200, first.error);
+  assert.equal(first.already, false);
+  const again = await declare(body);
+  assert.equal(again.already, true);
+  assert.equal(about().length, 2); // le client et le vendeur
+  const receipt = about().find((m) => m.to[0] === plain.order.email);
+  assert.match(receipt.html, /Déclaration reçue le/);
+  assert.ok(!receipt.html.includes("<test>"));
+  // Rien n'est remboursé sans décision du vendeur.
+  assert.equal((await order(plain.token)).payment_status, "paid");
+  assert.equal((await adminGet(`/admin/boutique/commandes/${plain.order.id}`)).status, 200);
+});
+
+test("pages légales : accessibles, champs manquants signalés, valeurs de l'admin affichées", async () => {
+  const get = async (p) => (await fetch(`${SITE}/boutique/${p}`)).text();
+  assert.match(await get("mentions-legales"), /SIRET : à compléter|à compléter/);
+  const [{ data }] = await t.sql("SELECT data FROM store_settings");
+  await settings({ legal: { ...data.legal, siret: "123 456 789 00012", mediator: "Médiateur test" } });
+  assert.match(await get("mentions-legales"), /12345678900012/);
+  const cgv = await get("cgv");
+  assert.match(cgv, /Médiateur test/);
+  assert.match(cgv, /renoncer au contrat ici/);
+  assert.match(cgv, /L\. 217-1 à L\. 217-32/);
+  assert.match(await get("retractation"), /Renoncer au contrat/);
+  await settings(data);
+});
+
 test("clé Stripe LIVE : refusée, aucun paiement possible", { timeout: 60_000 }, async () => {
   const calls = t.stripe.calls.length;
   await stopSite();

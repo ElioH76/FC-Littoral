@@ -33,6 +33,8 @@ const EMAIL_KIND: Record<string, string> = {
   remboursement: "Remboursement",
   modification: "Commande modifiée",
   notification_admin: "Notification admin",
+  retractation: "Accusé de rétractation",
+  retractation_admin: "Alerte de rétractation",
 };
 const EMAIL_STATUS: Record<string, string> = {
   queued: "En attente d'envoi",

@@ -1,8 +1,9 @@
 # Rapport de tests, 29 décembre 2026
 
-`npm run test:boutique` : **24 tests réussis sur 24** avec la base embarquée. Les 19
-premiers étaient aussi passés sur un vrai serveur PostgreSQL ; les 5 derniers
-(modifications, reprise de remboursement, minimum de 20, étapes et e-mails) n'y ont pas été rejoués. Le site est réel ; Stripe et le service
+`npm run test:boutique` : **26 tests réussis sur 26** avec la base embarquée. Les 19
+premiers étaient aussi passés sur un vrai serveur PostgreSQL ; les 7 derniers
+(modifications, reprise de remboursement, minimum de 20, étapes et e-mails, rétractation,
+pages légales) n'y ont pas été rejoués. Le site est réel ; Stripe et le service
 d'e-mails sont remplacés par des serveurs locaux, et les webhooks sont signés
 comme ceux de Stripe.
 
@@ -72,5 +73,5 @@ serveur, sans remplir le formulaire en ligne.
 - Un remboursement depuis l'admin en ligne.
 - L'envoi de photos vers Vercel Blob.
 - Les e-mails de production, d'expédition, de retrait et d'annulation avec le vrai
-  Resend. Celui de paiement accepté est parti du site de dev et a été livré à
-  l'adresse d'essai de Resend, pas encore à une vraie boîte mail.
+  Resend. Celui de paiement accepté est bien arrivé dans une vraie boîte mail.
+- L'accusé de rétractation avec le vrai Resend.
