@@ -53,7 +53,8 @@ before(async () => {
     const saved = await admin("save-product", p);
     assert.equal(saved.ok, true, saved.error);
   }
-  await settings({ notificationEmail: "admin@example.com" });
+  // Dates de vente réelles neutralisées : les tests passent quel que soit le jour.
+  await settings({ notificationEmail: "admin@example.com", opensAt: null, closesAt: "2099-01-01T00:00:00.000Z" });
   // Base créée avant l'étape « à retirer au stade » : elle doit se mettre à niveau seule.
   await t.sql("ALTER TABLE orders DROP CONSTRAINT orders_delivery_status_check");
   await t.sql(`ALTER TABLE orders ADD CONSTRAINT orders_delivery_status_check
@@ -230,7 +231,7 @@ test("9. après la fermeture : refus côté serveur, réouverture manuelle possi
   await settings({ opensAt: null });
   assert.equal((await admin("set-state", { override: "closed" })).ok, true);
   assert.equal((await attempt(92)).status, 403);
-  await settings({ override: "auto", closesAt: "2027-01-20T22:59:00.000Z" });
+  await settings({ override: "auto", closesAt: "2099-01-01T00:00:00.000Z" });
 });
 
 test("10. commissions : montant figé, litige suspendu, reversements", async () => {

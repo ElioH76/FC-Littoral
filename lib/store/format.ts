@@ -49,7 +49,7 @@ export function formatDateTime(iso: string): string {
   const time = d
     .toLocaleTimeString("fr-FR", { timeZone: STORE_TZ, hour: "2-digit", minute: "2-digit" })
     .replace(":", "h");
-  return `${date} à ${time}`;
+  return `${date.replace(/^1 /, "1er ")} à ${time}`;
 }
 
 /** Date courte pour les listes : « 23/12/2026 14:05 ». */
