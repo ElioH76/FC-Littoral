@@ -150,6 +150,26 @@ rend pas ses frais de paiement. Lemnos doit garder l'argent sur Stripe jusqu'à 
 décision : passer les virements automatiques vers la banque en **manuel** avant
 l'ouverture.
 
+### E-mails aux clients
+
+| Moment | Objet | Déclencheur |
+|---|---|---|
+| Paiement accepté | Paiement accepté : commande validée | Automatique, à la confirmation de Stripe |
+| Production | En cours de production | Bouton « Lancer la production », boutique fermée |
+| Expédition | Commande expédiée | Bouton « Marquer expédiées » |
+| Arrivée | À récupérer au stade | Bouton « Prévenir du retrait » |
+| Pas assez de ventes | Commande annulée : remboursement | « Rembourser toutes les commandes » |
+
+Les boutons sont dans **Tableau de bord**, « Suivi et e-mails aux clients » : ils font
+avancer toutes les commandes concernées. Une commande peut avancer seule depuis sa
+fiche. Chaque étape n'est annoncée qu'une fois par client. Les envois en échec sont
+comptés sur le tableau de bord, avec un bouton pour les relancer.
+
+**Envoi réel.** Sans `RESEND_API_KEY` et `STORE_EMAIL_FROM`, les messages sont simulés
+et lisibles dans la fiche commande. Le domaine de l'expéditeur doit être vérifié chez
+Resend par des enregistrements DNS. L'offre gratuite est limitée à 100 e-mails par
+jour : au-delà, relancer le lendemain.
+
 ## 6. Ressources Vercel
 
 Pages publiques en cache, régénérées à chaque modification dans l'admin ou au plus

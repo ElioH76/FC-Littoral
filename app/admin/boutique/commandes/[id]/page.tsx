@@ -27,6 +27,9 @@ const REFUND_STATUS: Record<string, string> = {
 };
 const EMAIL_KIND: Record<string, string> = {
   confirmation: "Confirmation client",
+  etape_production: "En cours de production",
+  etape_expedition: "Commande expédiée",
+  etape_retrait: "À récupérer au stade",
   remboursement: "Remboursement",
   modification: "Commande modifiée",
   notification_admin: "Notification admin",

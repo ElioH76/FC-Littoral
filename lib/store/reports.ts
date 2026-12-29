@@ -109,6 +109,7 @@ export const ORDER_FILTERS = {
     sql: `${LIVE} AND prep_status <> 'prete' AND delivery_status = 'en_attente'`,
   },
   expediees: { label: "Expédiées", sql: "delivery_status = 'expediee'" },
+  a_retirer: { label: "À retirer", sql: "delivery_status = 'disponible'" },
   terminees: { label: "Terminées", sql: "delivery_status = 'terminee'" },
 } as const;
 

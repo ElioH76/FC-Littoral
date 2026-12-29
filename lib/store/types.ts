@@ -94,7 +94,10 @@ export type PaymentStatus =
   | "cancelled";
 
 export type PrepStatus = "a_preparer" | "en_preparation" | "prete";
-export type DeliveryStatus = "en_attente" | "expediee" | "terminee";
+export type DeliveryStatus = "en_attente" | "expediee" | "disponible" | "terminee";
+/** Étapes annoncées au client par e-mail, dans l'ordre. */
+export const STAGES = ["production", "expedition", "retrait"] as const;
+export type Stage = (typeof STAGES)[number];
 export type DeliveryMode = "pickup" | "shipping";
 
 export const PAYMENT_LABELS: Record<PaymentStatus, string> = {
@@ -109,13 +112,14 @@ export const PAYMENT_LABELS: Record<PaymentStatus, string> = {
 
 export const PREP_LABELS: Record<PrepStatus, string> = {
   a_preparer: "À préparer",
-  en_preparation: "En préparation",
+  en_preparation: "En production",
   prete: "Prête",
 };
 
 export const DELIVERY_LABELS: Record<DeliveryStatus, string> = {
   en_attente: "En attente",
   expediee: "Expédiée",
+  disponible: "À retirer au stade",
   terminee: "Terminée",
 };
 

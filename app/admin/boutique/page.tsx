@@ -3,15 +3,17 @@ import Link from "next/link";
 
 import { AdminPage, Metric, Metrics, Pill } from "@/components/admin/boutique/AdminPage";
 import { CancelCampaign } from "@/components/admin/boutique/CampaignPanel";
+import { StagePanel, UnsentEmails } from "@/components/admin/boutique/StagePanel";
 import { StateControl } from "@/components/admin/boutique/client";
 import { ACTOR_LABELS, AUDIT_LABELS } from "@/components/admin/boutique/status";
 import { MinimumBar } from "@/components/boutique/precommande/MinimumBar";
 import { getRefundable } from "@/lib/store/campaign";
 import { countShirts, readProducts } from "@/lib/store/catalog";
 import { db } from "@/lib/store/db";
-import { emailConfigured } from "@/lib/store/emails";
+import { countUnsent, emailConfigured } from "@/lib/store/emails";
 import { formatCents, formatDateTime, formatShort, saleState, type SalePhase } from "@/lib/store/format";
 import { getStats } from "@/lib/store/reports";
+import { countStages } from "@/lib/store/stages";
 import { stripeStatus } from "@/lib/store/stripe";
 import type { AdminProduct, StoreSettings } from "@/lib/store/types";
 
@@ -26,11 +28,13 @@ export default function DashboardPage() {
     <AdminPage title="Tableau de bord">
       {async (settings) => {
         const base = await db();
-        const [stats, products, shirts, refundable, log] = [
+        const [stats, products, shirts, refundable, stages, unsent, log] = [
           await getStats(base),
           await readProducts(base),
           await countShirts(base),
           await getRefundable(base),
+          await countStages(base),
+          await countUnsent(base),
           await base.query(
             `SELECT a.*, o.number FROM audit_log a LEFT JOIN orders o ON o.id = a.order_id
              ORDER BY a.id DESC LIMIT 12`,
@@ -88,7 +92,17 @@ export default function DashboardPage() {
                 {launchAdvice(phase, shirts, settings.minimumQuantity, refundable.count)}
               </p>
               {/* Reste monté une fois tout remboursé, pour afficher le bilan. */}
-              {phase === "closed" && <CancelCampaign {...refundable} />}
+              {phase === "closed" && <CancelCampaign {...refundable} shortage={shirts < settings.minimumQuantity} />}
+            </section>
+
+            <section aria-labelledby="etapes">
+              <h2 id="etapes" className="mb-3 text-lg font-extrabold text-bone">Suivi et e-mails aux clients</h2>
+              <p className="mb-4 max-w-2xl text-sm leading-relaxed text-bone-dim">
+                Chaque bouton fait avancer toutes les commandes concernées et prévient les clients par
+                e-mail. Une commande peut aussi avancer seule, depuis sa fiche.
+              </p>
+              <StagePanel counts={stages} closed={phase === "closed"} missing={Math.max(0, settings.minimumQuantity - shirts)} />
+              <UnsentEmails count={unsent} />
             </section>
 
             {todo.length > 0 && (

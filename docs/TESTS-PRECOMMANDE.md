@@ -1,8 +1,8 @@
 # Rapport de tests, 29 décembre 2026
 
-`npm run test:boutique` : **23 tests réussis sur 23** avec la base embarquée. Les 19
-premiers étaient aussi passés sur un vrai serveur PostgreSQL ; les 4 derniers
-(modifications, reprise de remboursement, minimum de 20) n'y ont pas été rejoués. Le site est réel ; Stripe et le service
+`npm run test:boutique` : **24 tests réussis sur 24** avec la base embarquée. Les 19
+premiers étaient aussi passés sur un vrai serveur PostgreSQL ; les 5 derniers
+(modifications, reprise de remboursement, minimum de 20, étapes et e-mails) n'y ont pas été rejoués. Le site est réel ; Stripe et le service
 d'e-mails sont remplacés par des serveurs locaux, et les webhooks sont signés
 comme ceux de Stripe.
 
@@ -32,6 +32,10 @@ des exemplaires, stock limité, commande expédiée refusée), changement de
 coordonnées, un seul e-mail par remboursement, reprise d'une demande jamais reçue
 par Stripe, remboursement de toutes les commandes (coupure de Stripe, double
 lancement, paiement encore ouvert, commande déjà expédiée épargnée).
+
+Ajouté avec les e-mails de suivi : un seul message par étape et par commande, même en
+double clic ou après un retour en arrière, panne du service d'envoi puis relance,
+production refusée tant que la boutique est ouverte, mise à niveau d'une base existante.
 
 Vérifié à la main : compilation de production avec base, sans base (l'ancienne
 boutique s'affiche) et avec une base vide ; mise en cache et actualisation après

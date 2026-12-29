@@ -54,6 +54,10 @@ before(async () => {
     assert.equal(saved.ok, true, saved.error);
   }
   await settings({ notificationEmail: "admin@example.com" });
+  // Base créée avant l'étape « à retirer au stade » : elle doit se mettre à niveau seule.
+  await t.sql("ALTER TABLE orders DROP CONSTRAINT orders_delivery_status_check");
+  await t.sql(`ALTER TABLE orders ADD CONSTRAINT orders_delivery_status_check
+    CHECK (delivery_status IN ('en_attente', 'expediee', 'terminee'))`);
 }, { timeout: 90_000 });
 after(() => t?.stop());
 
@@ -518,7 +522,7 @@ test("minimum de 20 maillots : affiché, puis remboursement de toutes les comman
   const shipped = await buy({ items: [line("maillot-domicile-2026-2027", "L")], total: 4500, who: customer(70) });
   await admin("order-status", { id: shipped.order.id, prepStatus: "prete", deliveryStatus: "expediee" });
   const late = await checkout({ items: [line("maillot-domicile-2026-2027", "L")], total: 4500, who: customer(71) });
-  const go = { confirm: "REMBOURSER", skip: [] };
+  const go = { confirm: "REMBOURSER", cause: "ventes", skip: [] };
   assert.equal((await admin("cancel-campaign", go)).code, "still_open");
   assert.equal((await admin("set-state", { override: "closed" })).ok, true);
   assert.equal((await admin("cancel-campaign", { ...go, confirm: "oui" })).ok, false);
@@ -552,11 +556,67 @@ test("minimum de 20 maillots : affiché, puis remboursement de toutes les comman
     assert.equal(sum, o.total_cents);
     assert.equal(await commission(o.id), 0);
   }
-  const told = t.mail.sent.filter((m) => m.html.includes("précommande des maillots est annulée"));
+  const told = t.mail.sent.filter((m) => m.subject.includes("annulée : remboursement") && m.html.includes("pas eu assez de ventes"));
   assert.ok(told.length >= before - 1);
   assert.equal(new Set(told.map((m) => m.subject)).size, told.length); // un seul message par commande
   assert.equal((await adminGet("/admin/boutique")).status, 200);
   assert.equal((await admin("set-state", { override: open[0].o })).ok, true);
+});
+
+test("suivi : un e-mail au client à chaque étape, une seule fois", { timeout: 90_000 }, async () => {
+  const [{ data }] = await t.sql("SELECT data FROM store_settings");
+  const about = (o) => t.mail.sent.filter((m) => m.to[0] === o.email && m.html.includes(o.number)).map((m) => m.subject);
+  await settings({ shippingEnabled: true, shippingFeeCents: 500, pickupDetails: "Stade <test>" });
+  t.mail.sent.length = 0;
+  const a = (await buy({ items: [line("maillot-domicile-2026-2027", "M")], total: 4500, who: customer(80) })).order;
+  const b = (await buy({ items: [line("maillot-domicile-2026-2027", "L")], total: 4500, who: customer(82) })).order;
+  assert.match(about(a)[0], /Paiement accepté : commande .* validée/);
+  // Commande livrée à domicile : jamais annoncée au stade.
+  await t.sql("UPDATE orders SET delivery_mode = 'shipping' WHERE id = $1", [b.id]);
+
+  // Une commande seule, depuis sa fiche ; revenir en arrière ne renvoie rien.
+  t.mail.sent.length = 0;
+  const step = (o, prepStatus, deliveryStatus) => admin("order-status", { id: o.id, prepStatus, deliveryStatus });
+  assert.equal((await step(a, "en_preparation", "en_attente")).ok, true);
+  assert.equal((await step(a, "a_preparer", "en_attente")).ok, true);
+  assert.equal((await step(a, "en_preparation", "en_attente")).ok, true);
+  assert.equal(about(a).length, 1);
+  assert.match(about(a)[0], /en cours de production/);
+  assert.equal((await step(b, "prete", "disponible")).ok, false);
+
+  // Toutes les commandes d'un coup : la production attend la fermeture.
+  assert.equal((await admin("set-state", { override: "open" })).ok, true);
+  assert.equal((await admin("advance-orders", { stage: "production" })).code, "still_open");
+  assert.equal((await admin("set-state", { override: "closed" })).ok, true);
+  assert.equal((await admin("advance-orders", { stage: "production" }, { anonymous: true })).status, 401);
+  assert.equal((await admin("advance-orders", { stage: "production" })).moved, 1); // b seulement
+  // Panne du service d'envoi : rien n'est perdu, le renvoi suffit.
+  t.mail.down = true;
+  const cut = await admin("send-emails", { retry: false });
+  t.mail.down = false;
+  assert.deepEqual([cut.sent, cut.failed, cut.remaining], [0, 1, 0]);
+  assert.equal(about(b).length, 0);
+  assert.equal((await admin("send-emails", { retry: true })).sent, 1);
+  assert.match(about(b)[0], /en cours de production/);
+
+  assert.equal((await admin("advance-orders", { stage: "expedition" })).moved, 2);
+  // Double clic : aucun message en double.
+  assert.equal((await admin("advance-orders", { stage: "expedition" })).moved, 0);
+  await Promise.all([admin("send-emails", { retry: false }), admin("send-emails", { retry: false })]);
+  assert.match(about(a)[1], /expédiée/);
+  assert.match(about(b)[1], /expédiée/);
+  assert.ok((await admin("advance-orders", { stage: "retrait" })).moved >= 1);
+  await admin("send-emails", { retry: false });
+  assert.match(about(a)[2], /à récupérer au stade/);
+  assert.equal(about(a).length, 3);
+  assert.equal(about(b).length, 2);
+  assert.ok(t.mail.sent.every((m) => m.subject.startsWith("[TEST]") && !m.html.includes("<test>")));
+  assert.equal((await t.sql("SELECT delivery_status AS s FROM orders WHERE id = $1", [a.id]))[0].s, "disponible");
+  assert.equal((await step(a, "prete", "terminee")).ok, true); // remise : pas d'e-mail
+  assert.equal(about(a).length, 3);
+  assert.equal((await adminGet("/admin/boutique")).status, 200);
+  assert.equal((await adminGet("/admin/boutique/commandes?filtre=a_retirer")).status, 200);
+  await settings(data);
 });
 
 test("clé Stripe LIVE : refusée, aucun paiement possible", { timeout: 60_000 }, async () => {

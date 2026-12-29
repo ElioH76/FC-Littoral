@@ -71,7 +71,7 @@ CREATE TABLE IF NOT EXISTS orders (
   prep_status text NOT NULL DEFAULT 'a_preparer'
     CHECK (prep_status IN ('a_preparer', 'en_preparation', 'prete')),
   delivery_status text NOT NULL DEFAULT 'en_attente'
-    CHECK (delivery_status IN ('en_attente', 'expediee', 'terminee')),
+    CHECK (delivery_status IN ('en_attente', 'expediee', 'disponible', 'terminee')),
   items_cents integer NOT NULL,
   shipping_cents integer NOT NULL DEFAULT 0,
   total_cents integer NOT NULL CHECK (total_cents > 0),
@@ -159,6 +159,16 @@ CREATE TABLE IF NOT EXISTS stripe_events (
   type text NOT NULL,
   processed_at timestamptz NOT NULL DEFAULT now()
 );
+
+-- Bases créées avant l'étape « à retirer au stade ».
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'orders'::regclass
+      AND conname = 'orders_delivery_status_check' AND pg_get_constraintdef(oid) LIKE '%disponible%') THEN
+    ALTER TABLE orders DROP CONSTRAINT IF EXISTS orders_delivery_status_check;
+    ALTER TABLE orders ADD CONSTRAINT orders_delivery_status_check
+      CHECK (delivery_status IN ('en_attente', 'expediee', 'disponible', 'terminee'));
+  END IF;
+END $$;
 
 CREATE TABLE IF NOT EXISTS emails (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

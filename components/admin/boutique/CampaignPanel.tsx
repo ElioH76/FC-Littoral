@@ -11,10 +11,20 @@ import { formatCents } from "@/lib/store/format";
 const WORD = "REMBOURSER";
 
 /** Annule la précommande : rembourse toutes les commandes, lot après lot. */
-export function CancelCampaign({ count, cents }: { count: number; cents: number }) {
+export function CancelCampaign({
+  count,
+  cents,
+  shortage,
+}: {
+  count: number;
+  cents: number;
+  /** Minimum de vente non atteint : motif proposé par défaut. */
+  shortage: boolean;
+}) {
   const { run, busy, error } = useAdminAction();
   const [open, setOpen] = useState(false);
   const [word, setWord] = useState("");
+  const [cause, setCause] = useState<"ventes" | "autre">(shortage ? "ventes" : "autre");
   const [running, setRunning] = useState(false);
   const [done, setDone] = useState(0);
   const [failed, setFailed] = useState<CampaignProgress["failed"]>([]);
@@ -30,6 +40,7 @@ export function CancelCampaign({ count, cents }: { count: number; cents: number 
     for (;;) {
       const r = await run<CampaignProgress>("cancel-campaign", {
         confirm: word.trim(),
+        cause,
         skip: errors.map((f) => f.id),
       });
       if (!r) break;
@@ -62,6 +73,12 @@ export function CancelCampaign({ count, cents }: { count: number; cents: number 
             seront remboursés sur les cartes des clients, qui recevront un e-mail. Cette opération est
             définitive. Les commandes déjà expédiées ou remises ne sont pas concernées.
           </p>
+          <Labeled label="Raison donnée aux clients">
+            <select className={field} value={cause} disabled={running} onChange={(e) => setCause(e.target.value as typeof cause)}>
+              <option value="ventes">Pas assez de ventes</option>
+              <option value="autre">Fabrication impossible</option>
+            </select>
+          </Labeled>
           <Labeled label={`Tape ${WORD} pour confirmer`}>
             <input className={field} value={word} autoComplete="off" disabled={running} onChange={(e) => setWord(e.target.value)} />
           </Labeled>

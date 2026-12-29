@@ -6,6 +6,7 @@ import { db, type Queryable, type Row } from "@/lib/store/db";
 import { formatCents, formatDateTime, printLabel } from "@/lib/store/format";
 import {
   DELIVERY_MODE_LABELS,
+  type Stage,
   type StoreOrder,
   type StoreSettings,
 } from "@/lib/store/types";
@@ -92,6 +93,9 @@ function minimumText(settings: StoreSettings): string {
   return `<p style="line-height:1.5;color:#B9BBB3">Les maillots sont fabriqués si au moins ${settings.minimumQuantity} sont commandés${settings.closesAt ? ` avant le ${formatDateTime(settings.closesAt)}` : ""}. Sinon, votre commande est annulée et intégralement remboursée.</p>`;
 }
 
+/** Motif enregistré quand le minimum de vente n'est pas atteint. */
+export const NOT_ENOUGH_SALES = "Pas assez de ventes";
+
 /** Remboursement accepté par Stripe : un message par remboursement. */
 export async function queueRefundEmail(
   q: Queryable,
@@ -100,8 +104,13 @@ export async function queueRefundEmail(
   settings: StoreSettings,
 ) {
   const amount = formatCents(refund.amount_cents);
-  const why = refund.campaign
-    ? "La précommande des maillots est annulée : la commande au fournisseur n'a pas pu être lancée. Nous en sommes désolés."
+  const cancelled = Boolean(refund.campaign);
+  const why = cancelled
+    ? `Votre commande ${esc(order.number)} est annulée : ${
+        refund.reason === NOT_ENOUGH_SALES
+          ? "il n'y a pas eu assez de ventes pour lancer la fabrication des maillots"
+          : "la fabrication des maillots n'a pas pu être lancée"
+      }. Nous en sommes désolés.`
     : order.paymentStatus === "refunded"
       ? `Votre commande ${esc(order.number)} est intégralement remboursée.`
       : `Une partie de votre commande ${esc(order.number)} est remboursée. Le reste de la commande est maintenu.`;
@@ -110,9 +119,11 @@ export async function queueRefundEmail(
     order.id,
     `remboursement:${refund.id}`,
     order.email,
-    `[TEST] Commande ${order.number} : remboursement de ${amount}`,
+    cancelled
+      ? `[TEST] Commande ${order.number} annulée : remboursement de ${amount}`
+      : `[TEST] Commande ${order.number} : remboursement de ${amount}`,
     layout(
-      `Remboursement de ${amount}`,
+      cancelled ? "Commande annulée et remboursée" : `Remboursement de ${amount}`,
       `<p>Bonjour ${esc(order.firstName)},</p><p style="line-height:1.5">${why}</p><p style="line-height:1.5"><b>${amount}</b> sont renvoyés sur la carte utilisée pour payer. Selon votre banque, le délai est de quelques jours.</p>`,
       settings,
     ),
@@ -142,10 +153,10 @@ export async function queueOrderEmails(q: Queryable, order: StoreOrder, settings
     order.id,
     "confirmation",
     order.email,
-    `[TEST] Commande ${order.number} confirmée`,
+    `[TEST] Paiement accepté : commande ${order.number} validée`,
     layout(
-      `Commande ${order.number} confirmée`,
-      `<p>Bonjour ${esc(order.firstName)}, votre paiement est confirmé. Voici le récapitulatif de votre précommande.</p>${orderTable(order)}${deliveryText(order, settings)}${minimumText(settings)}`,
+      "Paiement accepté, commande validée",
+      `<p style="line-height:1.5">Bonjour ${esc(order.firstName)}, merci ! Votre paiement est accepté et votre commande <b>${esc(order.number)}</b> est validée. Nous vous écrirons à chaque étape.</p>${orderTable(order)}${deliveryText(order, settings)}${minimumText(settings)}`,
       settings,
     ),
   );
@@ -165,6 +176,113 @@ export async function queueOrderEmails(q: Queryable, order: StoreOrder, settings
   }
 }
 
+/** Textes de chaque étape : objet, titre, message. */
+function stageText(order: StoreOrder, stage: Stage): { subject: string; title: string; body: string } {
+  const n = order.number;
+  const ref = `Votre commande <b>${esc(n)}</b>`;
+  if (stage === "production") {
+    return {
+      subject: `Commande ${n} : en cours de production`,
+      title: "Commande en cours de production",
+      body: `${ref} est partie en fabrication. Nous vous préviendrons dès qu'elle sera expédiée.`,
+    };
+  }
+  if (stage === "retrait") {
+    return {
+      subject: `Commande ${n} : à récupérer au stade`,
+      title: "Votre commande est arrivée",
+      body: `${ref} est arrivée : vous pouvez la récupérer au stade. Pensez à donner votre numéro de commande.`,
+    };
+  }
+  return {
+    subject: `Commande ${n} expédiée`,
+    title: "Commande expédiée",
+    body:
+      order.deliveryMode === "shipping"
+        ? `${ref} est expédiée. Elle est en route vers l'adresse ci-dessous.`
+        : `${ref} est expédiée et en route vers le club. Attendez notre prochain message pour venir la récupérer au stade.`,
+  };
+}
+
+/** Étape franchie : un seul message par commande et par étape. */
+export async function queueStageEmail(
+  q: Queryable,
+  order: StoreOrder,
+  stage: Stage,
+  settings: StoreSettings,
+) {
+  const { subject, title, body } = stageText(order, stage);
+  await queue(
+    q,
+    order.id,
+    `etape_${stage}`,
+    order.email,
+    `[TEST] ${subject}`,
+    layout(
+      title,
+      `<p style="line-height:1.5">Bonjour ${esc(order.firstName)},</p><p style="line-height:1.5">${body}</p>${orderTable(order)}${deliveryText(order, settings)}`,
+      settings,
+    ),
+  );
+}
+
+/** Messages en attente ou en échec, toutes commandes confondues. */
+export async function countUnsent(q: Queryable): Promise<number> {
+  const [row] = await q.query(
+    "SELECT COUNT(*)::int AS n FROM emails WHERE status IN ('queued','failed')",
+  );
+  return row.n;
+}
+
+export interface DeliveryReport {
+  sent: number;
+  simulated: number;
+  failed: number;
+  remaining: number;
+  /** Dernière erreur du service d'envoi, pour l'admin. */
+  error: string | null;
+}
+
+/** Une fonction Vercel gratuite est limitée en durée : on avance par lots courts. */
+const BUDGET_MS = 12_000;
+/** Pause entre deux envois groupés, pour respecter la limite du service. */
+const PACE_MS = 300;
+const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Envoi groupé : chaque message est réservé juste avant de partir. */
+export async function deliverQueued(retry: boolean): Promise<DeliveryReport> {
+  const started = Date.now();
+  const base = await db();
+  if (retry) await base.query("UPDATE emails SET status = 'queued' WHERE status = 'failed'");
+  const report: DeliveryReport = { sent: 0, simulated: 0, failed: 0, remaining: 0, error: null };
+  while (Date.now() - started < BUDGET_MS) {
+    const [mail] = await base.query(
+      `UPDATE emails SET status = 'sending', attempted_at = now() WHERE id = (
+         SELECT id FROM emails WHERE status = 'queued'
+           OR (status = 'sending' AND attempted_at < now() - interval '5 minutes')
+         ORDER BY created_at LIMIT 1 FOR UPDATE SKIP LOCKED) RETURNING *`,
+    );
+    if (!mail) break;
+    const { status, error } = await sendOne(base, mail);
+    report[status]++;
+    if (error) report.error = error;
+    if (status !== "simulated") await pause(PACE_MS);
+  }
+  const [row] = await base.query("SELECT COUNT(*)::int AS n FROM emails WHERE status = 'queued'");
+  report.remaining = row.n;
+  return report;
+}
+
+async function sendOne(q: Queryable, mail: Row) {
+  const result = await send(mail.id, mail.recipient, mail.subject, mail.html);
+  await q.query(
+    `UPDATE emails SET status = $2, error = $3,
+       sent_at = CASE WHEN $2 = 'sent' THEN now() ELSE NULL END WHERE id = $1`,
+    [mail.id, result.status, result.error],
+  );
+  return result;
+}
+
 /** Envoie les messages en attente d'une commande. Ne lève jamais d'erreur. */
 export async function deliverEmails(orderId: string, retry = false): Promise<void> {
   try {
@@ -178,14 +296,7 @@ export async function deliverEmails(orderId: string, retry = false): Promise<voi
        RETURNING *`,
       [orderId, retry ? ["queued", "failed", "simulated"] : ["queued"]],
     );
-    for (const mail of pending) {
-      const { status, error } = await send(mail.id, mail.recipient, mail.subject, mail.html);
-      await base.query(
-        `UPDATE emails SET status = $2, error = $3,
-           sent_at = CASE WHEN $2 = 'sent' THEN now() ELSE NULL END WHERE id = $1`,
-        [mail.id, status, error],
-      );
-    }
+    for (const mail of pending) await sendOne(base, mail);
   } catch (e) {
     console.error("[boutique] envoi des e-mails impossible:", e);
   }

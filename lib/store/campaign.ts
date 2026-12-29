@@ -6,6 +6,7 @@ import { readSettings } from "@/lib/store/catalog";
 import { audit, db, type Queryable } from "@/lib/store/db";
 import { StoreError } from "@/lib/store/errors";
 import { saleState } from "@/lib/store/format";
+import { NOT_ENOUGH_SALES } from "@/lib/store/emails";
 import { abandonOrder } from "@/lib/store/orders";
 import { refundOrder, resumeRefunds } from "@/lib/store/refunds";
 import { STORE_MODE } from "@/lib/store/stripe";
@@ -25,6 +26,8 @@ export async function getRefundable(q: Queryable): Promise<{ count: number; cent
 
 export const cancelCampaignSchema = z.object({
   confirm: z.literal("REMBOURSER", "Tape REMBOURSER pour confirmer."),
+  /** Raison annoncée au client. */
+  cause: z.enum(["ventes", "autre"]),
   /** Commandes déjà en échec pendant cette opération : ne pas boucler dessus. */
   skip: z.array(z.uuid()).max(1000),
 });
@@ -88,7 +91,7 @@ export async function cancelCampaign(
             full: true,
             items: [],
             extraCents: 0,
-            reason: "Précommande annulée",
+            reason: input.cause === "ventes" ? NOT_ENOUGH_SALES : "Précommande annulée",
           },
           { campaign: true },
         );

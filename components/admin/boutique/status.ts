@@ -19,6 +19,7 @@ export const PREP_TONES: Record<PrepStatus, Tone> = {
 export const DELIVERY_TONES: Record<DeliveryStatus, Tone> = {
   en_attente: "idle",
   expediee: "wait",
+  disponible: "wait",
   terminee: "good",
 };
 
@@ -36,6 +37,9 @@ export const AUDIT_LABELS: Record<string, string> = {
   "commande.contact": "Coordonnées modifiées",
   "campagne.annulee": "Remboursement de toutes les commandes lancé",
   "commande.suivi": "Suivi mis à jour",
+  "etape.production": "Mise en production",
+  "etape.expedition": "Commande expédiée",
+  "etape.retrait": "Commande arrivée au stade",
   "commande.anonymisee": "Données client effacées",
   "paiement.confirme": "Paiement confirmé par Stripe",
   "paiement.expire": "Paiement expiré",

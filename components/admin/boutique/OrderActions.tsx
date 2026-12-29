@@ -16,13 +16,20 @@ import {
 
 export function StatusForm({ order }: { order: StoreOrder }) {
   const { run, busy, error } = useAdminAction();
-  const save = (patch: { prepStatus?: PrepStatus; deliveryStatus?: DeliveryStatus }) =>
+  const save = (patch: { prepStatus?: PrepStatus; deliveryStatus?: DeliveryStatus }) => {
+    const told = patch.prepStatus === "en_preparation" || patch.deliveryStatus === "expediee" || patch.deliveryStatus === "disponible";
+    if (told && !confirm("Le client sera prévenu par e-mail, s'il ne l'a pas déjà été pour cette étape. Continuer ?")) return;
     run("order-status", {
       id: order.id,
       prepStatus: order.prepStatus,
       deliveryStatus: order.deliveryStatus,
       ...patch,
     });
+  };
+  // Une commande livrée à domicile ne passe pas par le stade.
+  const deliveries = Object.entries(DELIVERY_LABELS).filter(
+    ([v]) => v !== "disponible" || order.deliveryMode === "pickup",
+  );
   return (
     <div className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
@@ -45,12 +52,16 @@ export function StatusForm({ order }: { order: StoreOrder }) {
             disabled={busy}
             onChange={(e) => save({ deliveryStatus: e.target.value as DeliveryStatus })}
           >
-            {Object.entries(DELIVERY_LABELS).map(([v, l]) => (
+            {deliveries.map(([v, l]) => (
               <option key={v} value={v}>{l}</option>
             ))}
           </select>
         </Labeled>
       </div>
+      <p className="text-sm text-bone-dim">
+        « En production », « Expédiée » et « À retirer au stade » envoient aussitôt un e-mail au
+        client, une seule fois par étape.
+      </p>
       <ErrorText>{error}</ErrorText>
     </div>
   );

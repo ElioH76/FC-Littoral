@@ -11,9 +11,18 @@ import {
 import { cancelCampaign, cancelCampaignSchema } from "@/lib/store/campaign";
 import { changeContact, changeContactSchema, changeItem, changeItemSchema } from "@/lib/store/changes";
 import { audit, db, isUniqueViolation } from "@/lib/store/db";
-import { deliverEmails } from "@/lib/store/emails";
+import { deliverEmails, queueStageEmail } from "@/lib/store/emails";
 import { StoreError } from "@/lib/store/errors";
 import { refundOrder, refundSchema, resumeRefunds } from "@/lib/store/refunds";
+import { getOrder } from "@/lib/store/orders";
+import {
+  advanceOrders,
+  advanceSchema,
+  ensureStageSchema,
+  sendEmails,
+  sendEmailsSchema,
+  stageReached,
+} from "@/lib/store/stages";
 import { STORE_MODE } from "@/lib/store/stripe";
 import { CATEGORIES, ONE_SIZE } from "@/lib/store/types";
 
@@ -204,16 +213,31 @@ export const adminActions: Record<string, (body: unknown) => Promise<object | vo
       .object({
         id: z.uuid(),
         prepStatus: z.enum(["a_preparer", "en_preparation", "prete"]),
-        deliveryStatus: z.enum(["en_attente", "expediee", "terminee"]),
+        deliveryStatus: z.enum(["en_attente", "expediee", "disponible", "terminee"]),
       })
       .parse(body);
+    await ensureStageSchema();
     await (await db()).tx(async (tx) => {
-      const [row] = await tx.query(
-        `UPDATE orders SET prep_status = $2, delivery_status = $3
-         WHERE id = $1 AND paid_at IS NOT NULL RETURNING id`,
-        [input.id, input.prepStatus, input.deliveryStatus],
+      const [before] = await tx.query(
+        "SELECT * FROM orders WHERE id = $1 AND paid_at IS NOT NULL FOR UPDATE",
+        [input.id],
       );
-      if (!row) throw new StoreError("not_paid", "Seule une commande payée peut être préparée.");
+      if (!before) throw new StoreError("not_paid", "Seule une commande payée peut être préparée.");
+      if (input.deliveryStatus === "disponible" && before.delivery_mode !== "pickup") {
+        throw new StoreError("invalid", "Commande livrée à domicile : elle ne se retire pas au stade.");
+      }
+      await tx.query("UPDATE orders SET prep_status = $2, delivery_status = $3 WHERE id = $1", [
+        input.id,
+        input.prepStatus,
+        input.deliveryStatus,
+      ]);
+      const stage = stageReached(
+        { prep: before.prep_status, delivery: before.delivery_status },
+        { prep: input.prepStatus, delivery: input.deliveryStatus },
+      );
+      const live = ["paid", "partially_refunded"].includes(before.payment_status);
+      const [order, settings] = [await getOrder(tx, input.id), await readSettings(tx)];
+      if (stage && live && order?.email && settings) await queueStageEmail(tx, order, stage, settings);
       await audit(
         tx,
         "admin",
@@ -222,6 +246,15 @@ export const adminActions: Record<string, (body: unknown) => Promise<object | vo
         input.id,
       );
     });
+    await deliverEmails(input.id);
+  },
+
+  /** Étape suivante pour toutes les commandes ; les e-mails partent ensuite par lots. */
+  async "advance-orders"(body) {
+    return advanceOrders(advanceSchema.parse(body));
+  },
+  async "send-emails"(body) {
+    return sendEmails(sendEmailsSchema.parse(body));
   },
 
   async refund(body) {
