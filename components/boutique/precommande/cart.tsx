@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
+import { hasPrint } from "@/lib/store/format";
 import { MAX_LINE_QTY, type CartLine, type StoreProduct } from "@/lib/store/types";
 
 const STORAGE_KEY = "fcl-panier";
@@ -121,7 +122,9 @@ export function resolveCart(lines: CartLine[], products: StoreProduct[]) {
           ? "Article épuisé."
           : line.quantity > max
             ? `Il n'en reste que ${max}.`
-            : null;
+            : product.personalization && !hasPrint(line)
+              ? "Flocage manquant : choisissez à nouveau ce maillot avec un nom ou un numéro."
+              : null;
     return { line, product, max, problem };
   });
   return {

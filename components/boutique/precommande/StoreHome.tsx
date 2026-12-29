@@ -7,7 +7,7 @@ import { Countdown, MinimumProgress } from "@/components/boutique/precommande/sa
 import { Button } from "@/components/ui/button";
 import type { Storefront } from "@/lib/store/catalog";
 import { DELIVERY_LATER } from "@/lib/store/format";
-import { CATEGORIES, type PublicSettings } from "@/lib/store/types";
+import { CATEGORIES, type PublicSettings, type StoreProduct } from "@/lib/store/types";
 
 export function StoreHome({ store }: { store: Storefront }) {
   const { settings, products, shirtsSold } = store;
@@ -123,14 +123,16 @@ export function StoreHome({ store }: { store: Storefront }) {
         </div>
       </section>
 
-      <LegalLinks settings={settings} />
+      <LegalLinks settings={settings} products={products} />
     </>
   );
 }
 
 export function LegalLinks({
   settings: { contactEmail, contactPhone },
+  products,
 }: {
+  products: StoreProduct[];
   settings: Pick<PublicSettings, "contactEmail" | "contactPhone">;
 }) {
   const link = "underline underline-offset-4 hover:text-gold-bright";
@@ -142,8 +144,10 @@ export function LegalLinks({
       <Link href="/boutique/cgv" className={link}>Conditions générales de vente</Link>
       <Link href="/boutique/confidentialite" className={link}>Confidentialité</Link>
       <Link href="/boutique/mentions-legales" className={link}>Vendeur et mentions légales</Link>
-      {/* Libellé imposé pour la rétractation en ligne : ne pas le reformuler. */}
-      <Link href="/boutique/retractation" className={link}>Renoncer au contrat ici</Link>
+      {/* Seulement si un article sans flocage est en vente. Libellé imposé par la loi. */}
+      {products.some((p) => !p.personalization) && (
+        <Link href="/boutique/retractation" className={link}>Renoncer au contrat ici</Link>
+      )}
       {contactEmail && (
         <a href={`mailto:${contactEmail}`} className={link}>Contacter la boutique</a>
       )}

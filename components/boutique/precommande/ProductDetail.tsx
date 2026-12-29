@@ -12,7 +12,7 @@ import { SaleNotice, useSale, type SaleDates } from "@/components/boutique/preco
 import { QuantityStepper, inputClass, squared } from "@/components/boutique/precommande/ui";
 import { Button } from "@/components/ui/button";
 import { printPreviews } from "@/data/flocage";
-import { cleanPrintName, formatCents, printLabel } from "@/lib/store/format";
+import { cleanPrintName, formatCents, hasPrint, printLabel } from "@/lib/store/format";
 import { MAX_LINE_QTY, PRINT_NAME_MAX, type StoreProduct } from "@/lib/store/types";
 import { cn } from "@/lib/utils";
 
@@ -36,6 +36,7 @@ export function ProductDetail({
   const [printNumber, setPrintNumber] = useState("");
   const [quantity, setQuantity] = useState(1);
   const [missingSize, setMissingSize] = useState(false);
+  const [missingPrint, setMissingPrint] = useState(false);
   const [added, setAdded] = useState<string | null>(null);
   const images = product.images.length > 0 ? product.images : ["/logo.png"];
   const [photo, setPhoto] = useState(0);
@@ -63,6 +64,11 @@ export function ProductDetail({
       return;
     }
     const clean = { printName: printName.trim(), printNumber };
+    if (product.personalization && !hasPrint(clean)) {
+      setMissingPrint(true);
+      document.getElementById("flocage")?.focus();
+      return;
+    }
     add({ slug: product.slug, size, ...clean, quantity: Math.min(quantity, max) });
     const details = [!single && `taille ${size}`, printLabel(clean) && `flocage ${printLabel(clean)}`];
     setAdded(`${[product.name, ...details].filter(Boolean).join(", ")} ajouté au panier.`);
@@ -150,7 +156,7 @@ export function ProductDetail({
             {product.personalization && (
               <fieldset>
                 <legend className="mb-3 text-sm font-semibold text-bone">
-                  Flocage au dos <span className="font-normal text-bone-dim">(facultatif)</span>
+                  Flocage au dos <span className="font-normal text-bone-dim">(obligatoire : un nom, un numéro ou les deux)</span>
                 </legend>
                 <div className="grid max-w-md grid-cols-[1fr_6.5rem] gap-3">
                   <div>
@@ -166,6 +172,7 @@ export function ProductDetail({
                       onChange={(e) => {
                         setPrintName(cleanPrintName(e.target.value).slice(0, PRINT_NAME_MAX));
                         setTouched((v) => ({ ...v, name: true }));
+                        setMissingPrint(false);
                         if (back >= 0) setPhoto(back);
                       }}
                       className={inputClass}
@@ -185,12 +192,18 @@ export function ProductDetail({
                       onChange={(e) => {
                         setPrintNumber(e.target.value.replace(/\D/g, "").slice(0, 2));
                         setTouched((v) => ({ ...v, number: true }));
+                        setMissingPrint(false);
                         if (back >= 0) setPhoto(back);
                       }}
                       className={inputClass}
                     />
                   </div>
                 </div>
+                {missingPrint && (
+                  <p role="alert" className="mt-2.5 text-sm text-red-300">
+                    Indiquez un nom ou un numéro à floquer pour continuer.
+                  </p>
+                )}
                 <p id="flocage-aide" className="mt-2 text-sm text-bone-dim">
                   {PRINT_NAME_MAX} lettres et 2 chiffres maximum. Vérifiez bien la taille et le
                   flocage : un maillot floqué n&apos;est ni repris ni échangé, sauf erreur de notre part ou

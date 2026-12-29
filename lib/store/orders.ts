@@ -10,7 +10,7 @@ import {
 } from "@/lib/store/catalog";
 import { audit, db, isUniqueViolation, type Queryable, type Row } from "@/lib/store/db";
 import { StoreError } from "@/lib/store/errors";
-import { formatDateTime, printLabel, saleState } from "@/lib/store/format";
+import { formatDateTime, hasPrint, printLabel, saleState } from "@/lib/store/format";
 import { STORE_MODE, stripe } from "@/lib/store/stripe";
 import { MAX_LINE_QTY, PRINT_NAME_MAX, type StoreOrder, type StoreSettings } from "@/lib/store/types";
 
@@ -355,6 +355,10 @@ async function insertOrder(
     }
     if ((item.printName || item.printNumber) && !product.personalization) {
       throw new StoreError("invalid", `${product.name} ne peut pas être personnalisé.`);
+    }
+    // Flocage obligatoire : tous les maillots vendus sont personnalisés (CGV, article 7).
+    if (product.personalization && !hasPrint(item)) {
+      throw new StoreError("print_required", `${product.name} : indiquez un nom ou un numéro à floquer.`);
     }
     const wanted = (sizeOnly: boolean) =>
       items

@@ -12,7 +12,8 @@ export const revalidate = 3600;
 export default function TermsPage() {
   return (
     <LegalPage title="Conditions générales de vente">
-      {(s) => {
+      {(s, products) => {
+        const plain = products.some((p) => !p.personalization);
         const email = <Info value={s.legal.email || s.contactEmail} label="E-mail" />;
         return (
           <>
@@ -54,6 +55,7 @@ export default function TermsPage() {
               récapitulatif vous est alors envoyé.
             </p>
             <p>
+              Chaque maillot est floqué au dos avec un nom, un numéro ou les deux, à votre choix.
               Vérifiez bien la taille, le nom et le numéro : ils sont reproduits tels que vous les
               avez saisis. Avant l&apos;envoi de la commande au fournisseur, vous pouvez demander au
               vendeur de corriger une taille, un flocage ou vos coordonnées. Le vendeur peut refuser
@@ -90,7 +92,7 @@ export default function TermsPage() {
               supplémentaire raisonnable. S&apos;il ne le fait pas, vous pouvez annuler la commande
               par écrit. Vous êtes alors remboursé en totalité dans les 14 jours.
             </p>
-            <h2 id="retractation" className="scroll-mt-44">7. Retours et droit de rétractation</h2>
+            <h2 id="retractation" className="scroll-mt-44">{plain ? "7. Retours et droit de rétractation" : "7. Retours"}</h2>
             <p>
               <strong>Erreur de notre part.</strong> Mauvaise taille envoyée, flocage différent de
               votre commande, article abîmé ou défectueux : vous êtes remboursé intégralement, ou
@@ -104,53 +106,57 @@ export default function TermsPage() {
               s&apos;applique pas (article L221-28 du Code de la consommation). Seules exceptions : une
               erreur de notre part ou un défaut.
             </p>
-            <p>
-              <strong>Articles sans flocage.</strong> Vous pouvez changer d&apos;avis sans donner de
-              raison, dès la commande et jusqu&apos;à 14 jours après réception. Pour cela, au choix :
-            </p>
-            <ul>
-              <li>
-                déclarez-le en ligne :{" "}
-                <Link href="/boutique/retractation">renoncer au contrat ici</Link>. Un accusé de
-                réception daté vous est envoyé par e-mail ;
-              </li>
-              <li>
-                écrivez au vendeur à {email}, avec ou sans le formulaire ci-dessous.
-              </li>
-            </ul>
-            <p>
-              Si vous avez déjà reçu l&apos;article, renvoyez-le ou rendez-le dans les 14 jours qui
-              suivent votre déclaration. Les frais de renvoi sont à votre charge. Vous pouvez
-              l&apos;essayer, mais pas l&apos;utiliser : une usure peut réduire le remboursement.
-            </p>
-            <p>
-              Le vendeur vous rembourse dans les 14 jours qui suivent votre déclaration, frais de
-              livraison standard compris, sur la carte utilisée pour payer. Il peut attendre
-              d&apos;avoir reçu l&apos;article ou la preuve de son envoi.
-            </p>
-            <div className="border border-white/20 p-5">
-              <p><strong>Modèle de formulaire de rétractation</strong></p>
-              <p className="mt-2">
-                (Veuillez compléter et renvoyer le présent formulaire uniquement si vous souhaitez
-                vous rétracter du contrat.)
-              </p>
-              <p className="mt-3">
-                À l&apos;attention de {s.legal.sellerName},{" "}
-                <Info value={s.legal.address} label="Adresse" />, {email} :
-              </p>
-              <p className="mt-3">
-                Je vous notifie par la présente ma rétractation du contrat portant sur la vente du
-                bien ci-dessous :
-              </p>
-              <ul>
-                <li>Commandé le / reçu le :</li>
-                <li>Numéro de commande :</li>
-                <li>Nom du consommateur :</li>
-                <li>Adresse du consommateur :</li>
-                <li>Signature du consommateur (uniquement en cas d&apos;envoi sur papier) :</li>
-                <li>Date :</li>
-              </ul>
-            </div>
+            {plain && (
+              <>
+                <p>
+                  <strong>Articles sans flocage.</strong> Vous pouvez changer d&apos;avis sans donner de
+                  raison, dès la commande et jusqu&apos;à 14 jours après réception. Pour cela, au choix :
+                </p>
+                <ul>
+                  <li>
+                    déclarez-le en ligne :{" "}
+                    <Link href="/boutique/retractation">renoncer au contrat ici</Link>. Un accusé de
+                    réception daté vous est envoyé par e-mail ;
+                  </li>
+                  <li>
+                    écrivez au vendeur à {email}, avec ou sans le formulaire ci-dessous.
+                  </li>
+                </ul>
+                <p>
+                  Si vous avez déjà reçu l&apos;article, renvoyez-le ou rendez-le dans les 14 jours qui
+                  suivent votre déclaration. Les frais de renvoi sont à votre charge. Vous pouvez
+                  l&apos;essayer, mais pas l&apos;utiliser : une usure peut réduire le remboursement.
+                </p>
+                <p>
+                  Le vendeur vous rembourse dans les 14 jours qui suivent votre déclaration, frais de
+                  livraison standard compris, sur la carte utilisée pour payer. Il peut attendre
+                  d&apos;avoir reçu l&apos;article ou la preuve de son envoi.
+                </p>
+                <div className="border border-white/20 p-5">
+                  <p><strong>Modèle de formulaire de rétractation</strong></p>
+                  <p className="mt-2">
+                    (Veuillez compléter et renvoyer le présent formulaire uniquement si vous souhaitez
+                    vous rétracter du contrat.)
+                  </p>
+                  <p className="mt-3">
+                    À l&apos;attention de {s.legal.sellerName},{" "}
+                    <Info value={s.legal.address} label="Adresse" />, {email} :
+                  </p>
+                  <p className="mt-3">
+                    Je vous notifie par la présente ma rétractation du contrat portant sur la vente du
+                    bien ci-dessous :
+                  </p>
+                  <ul>
+                    <li>Commandé le / reçu le :</li>
+                    <li>Numéro de commande :</li>
+                    <li>Nom du consommateur :</li>
+                    <li>Adresse du consommateur :</li>
+                    <li>Signature du consommateur (uniquement en cas d&apos;envoi sur papier) :</li>
+                    <li>Date :</li>
+                  </ul>
+                </div>
+              </>
+            )}
             <h2>8. Garanties légales</h2>
             <p>
               Tous les articles, personnalisés ou non, sont garantis. En cas de défaut ou

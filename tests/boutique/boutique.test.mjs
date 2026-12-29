@@ -339,6 +339,8 @@ test("sécurité : prix, tailles et données du navigateur jamais crus", async (
   await bad({ items: [line("bonnet", "Taille unique", 1, "", "10")], total: 1500 }, 422);
   const shirt = (name, number) => ({ items: [line("maillot-domicile-2026-2027", "M", 1, name, number)], total: 4500 });
   await bad(shirt("", "100"), 422); // 2 chiffres maximum
+  assert.equal((await bad(shirt("", ""), 422)).code, "print_required"); // flocage obligatoire
+  assert.equal((await bad(shirt(" - ", ""), 422)).code, "print_required");
   await bad(shirt("", "1a"), 422);
   await bad(shirt("", "-1"), 422);
   await bad(shirt("ABCDEFGHIJKLMNOP", ""), 422); // 16 lettres
@@ -628,7 +630,7 @@ test("rétractation en ligne : accusé daté, une seule fois, articles floqués 
     return { status: r.status, ...(await r.json()) };
   };
   const who = customer(70);
-  const plain = await buy({ items: [line("maillot-domicile-2026-2027", "M")], total: 4500, who });
+  const plain = await buy({ items: [line("bonnet", "Taille unique")], total: 1500, who });
   const printed = await buy({ items: [line("maillot-domicile-2026-2027", "M", 1, "Hardouin", "7")], total: 4500, who });
   const body = { name: "Client <test>", number: plain.order.number, email: plain.order.email, confirm: true };
 
@@ -662,7 +664,16 @@ test("pages légales : accessibles, champs manquants signalés, valeurs de l'adm
   assert.match(cgv, /Médiateur test/);
   assert.match(cgv, /renoncer au contrat ici/);
   assert.match(cgv, /ni repris, ni échangé/);
+  // Rétractation proposée seulement si un article sans flocage est en vente.
+  assert.match(cgv, /Articles sans flocage/);
+  await t.sql("UPDATE products SET active = false WHERE NOT personalization");
+  await settings({ name: data.name }); // enregistrer rafraîchit les pages publiques
+  const strict = await get("cgv");
+  assert.doesNotMatch(strict, /Articles sans flocage|Renoncer au contrat ici/i);
+  assert.match(strict, /Erreur de notre part/);
+  await t.sql("UPDATE products SET active = true WHERE NOT personalization");
   assert.match(cgv, /Erreur de notre part/);
+  assert.match(cgv, /45 jours maximum/);
   assert.match(cgv, /dès l(&#x27;|')expédition de votre commande/);
   assert.match(await get("maillot-domicile-2026-2027"), /Guide des tailles/);
   assert.match(cgv, /L\. 217-1 à L\. 217-32/);

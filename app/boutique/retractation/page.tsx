@@ -33,7 +33,7 @@ export default async function WithdrawalPage() {
         </p>
         <WithdrawalForm />
       </StoreShell>
-      <LegalLinks settings={store.settings} />
+      <LegalLinks settings={store.settings} products={store.products} />
     </>
   );
 }

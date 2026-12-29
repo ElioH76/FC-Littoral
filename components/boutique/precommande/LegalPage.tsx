@@ -4,7 +4,7 @@ import { LegalLinks } from "@/components/boutique/precommande/StoreHome";
 import { StoreShell, StoreUnavailable } from "@/components/boutique/precommande/StoreShell";
 import { getStorefront } from "@/lib/store/catalog";
 import { storeEnabled } from "@/lib/store/db";
-import type { PublicSettings } from "@/lib/store/types";
+import type { PublicSettings, StoreProduct } from "@/lib/store/types";
 
 /** Donnée légale : affiche clairement ce qui manque plutôt que de l'inventer. */
 export function Info({ value, label }: { value: string; label: string }) {
@@ -20,7 +20,7 @@ export async function LegalPage({
   children,
 }: {
   title: string;
-  children: (settings: PublicSettings) => React.ReactNode;
+  children: (settings: PublicSettings, products: StoreProduct[]) => React.ReactNode;
 }) {
   if (!storeEnabled()) notFound();
   const store = await getStorefront();
@@ -29,10 +29,10 @@ export async function LegalPage({
     <>
       <StoreShell title={title} back={{ href: "/boutique", label: "Retour à la boutique" }}>
         <div className="max-w-[68ch] space-y-4 leading-relaxed text-bone-dim [&_a]:text-bone [&_a]:underline [&_a]:underline-offset-4 [&_h2]:mt-10 [&_h2]:text-lg [&_h2]:font-extrabold [&_h2]:text-bone [&_li]:mt-1.5 [&_strong]:text-bone [&_ul]:list-disc [&_ul]:pl-5">
-          {children(store.settings)}
+          {children(store.settings, store.products)}
         </div>
       </StoreShell>
-      <LegalLinks settings={store.settings} />
+      <LegalLinks settings={store.settings} products={store.products} />
     </>
   );
 }

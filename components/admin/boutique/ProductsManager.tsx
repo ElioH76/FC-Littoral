@@ -39,7 +39,7 @@ function toDraft(p: AdminProduct | null, sort: number): Draft {
   if (!p) {
     return {
       id: null, name: "", slug: "", reference: "", description: "", category: "Maillots",
-      price: "", commission: "7", images: [], personalization: false, maxQuantity: "",
+      price: "", commission: "5", images: [], personalization: false, maxQuantity: "",
       active: false, sort: String(sort), sizes: ["S", "M", "L", "XL"].map((label) => ({ label, max: "" })),
     };
   }
@@ -370,7 +370,7 @@ function Editor({ initial, onClose }: { initial: Draft; onClose: () => void }) {
       <div className="space-y-3 text-sm text-bone">
         <label className="flex items-center gap-2.5">
           <input type="checkbox" className="h-4 w-4 accent-gold" checked={d.personalization} onChange={(e) => set("personalization", e.target.checked)} />
-          Flocage au dos : nom et numéro
+          Flocage au dos obligatoire : nom, numéro ou les deux
         </label>
         <label className="flex items-center gap-2.5">
           <input type="checkbox" className="h-4 w-4 accent-gold" checked={d.active} onChange={(e) => set("active", e.target.checked)} />

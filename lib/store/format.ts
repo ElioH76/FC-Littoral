@@ -17,11 +17,17 @@ export function formatCents(cents: number): string {
 
 /** Affichés tant que le retrait et le délai ne sont pas renseignés dans l'admin. */
 export const PICKUP_LATER = "Le lieu et les horaires de retrait vous seront communiqués par e-mail.";
-export const DELIVERY_LATER = "Vous recevrez un e-mail dès l'expédition de votre commande.";
+export const DELIVERY_LATER =
+  "Vous recevrez un e-mail dès l'expédition de votre commande. Comptez ensuite 45 jours maximum.";
 
 /** « DUPONT n° 10 », « DUPONT », « n° 10 » ou « » sans flocage. */
 export function printLabel(i: { printName: string; printNumber: string }): string {
   return [i.printName, i.printNumber && `n° ${i.printNumber}`].filter(Boolean).join(" ");
+}
+
+/** Vrai s'il y a quelque chose à floquer : au moins une lettre, ou un numéro. */
+export function hasPrint(i: { printName: string; printNumber: string }): boolean {
+  return /\p{L}/u.test(i.printName) || i.printNumber !== "";
 }
 
 /** Nettoie la saisie du nom floqué : majuscules, lettres et séparateurs simples. */

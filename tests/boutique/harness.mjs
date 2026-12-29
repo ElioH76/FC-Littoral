@@ -259,7 +259,8 @@ export const customer = (n = 1) => ({
   phone: "06 00 00 00 00",
 });
 
-export const line = (slug, size, quantity = 1, printName = "", printNumber = "") => ({
+// Flocage obligatoire sur les articles personnalisables : les accessoires n'en ont pas.
+export const line = (slug, size, quantity = 1, printName = "", printNumber = /bonnet|echarpe/.test(slug) ? "" : "9") => ({
   slug, size, quantity, printName, printNumber,
 });
 
