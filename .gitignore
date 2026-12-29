@@ -30,3 +30,6 @@ next-env.d.ts
 
 # Windows Explorer junk
 desktop.ini
+
+# Base locale de la boutique (PGlite)
+/.data/

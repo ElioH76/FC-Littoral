@@ -48,6 +48,7 @@ const config: Config = {
           DEFAULT: "#070A07", // fond principal
           800: "#0C120C", // surface (ink-2)
           700: "#0B1E12", // field (vert très sombre)
+          600: "#39413A", // fond des photos produits (un maillot noir y reste lisible)
         },
         bone: {
           DEFAULT: "#F4F2EA", // texte clair principal

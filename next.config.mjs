@@ -17,6 +17,12 @@ function listPlayerPhotos() {
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  experimental: {
+    // Boutique : drivers Postgres chargés tels quels par Node. PGlite (base
+    // embarquée) ne sert qu'en local : exclu des fonctions déployées (27 Mo).
+    serverComponentsExternalPackages: ["pg", "@electric-sql/pglite"],
+    outputFileTracingExcludes: { "*": ["node_modules/@electric-sql/**"] },
+  },
   env: {
     PLAYER_PHOTOS: JSON.stringify(listPlayerPhotos()),
   },

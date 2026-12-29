@@ -6,8 +6,9 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 const tabs = [
-  { href: "/admin", label: "Commandes" },
-  { href: "/admin/produits", label: "Produits" },
+  { href: "/admin/boutique", label: "Précommandes" },
+  { href: "/admin", label: "Commandes sans paiement" },
+  { href: "/admin/produits", label: "Catalogue sans paiement" },
   { href: "/admin/saison", label: "Matchs & Stats" },
 ];
 

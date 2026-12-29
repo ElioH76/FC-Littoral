@@ -122,8 +122,8 @@ export default function RootLayout({
         />
         <Header />
         <main className="flex-1">{children}</main>
-        {/* Partenaires sur toutes les pages (sauf la page dédiée et l'admin) */}
-        <HideOnPaths paths={["/sponsors", "/admin"]}>
+        {/* Partenaires sur toutes les pages (sauf la page dédiée, l'admin et le paiement) */}
+        <HideOnPaths paths={["/sponsors", "/admin", "/boutique/panier", "/boutique/commande"]}>
           <PartnersSection />
         </HideOnPaths>
         <Footer />
