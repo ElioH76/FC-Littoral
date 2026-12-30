@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-20T11:34:50.095Z",
+  "syncedAt": "2026-12-23T17:30:09.246Z",
   "teams": {
     "seniors": {
       "fixtures": [
@@ -193,6 +193,18 @@
           "awayLogo": "/logo.png",
           "venue": "STADE DU MONT GAILLARD 1, LE HAVRE",
           "initialDate": "2026-11-22"
+        },
+        {
+          "id": "82575711",
+          "date": "2027-01-24",
+          "home": "OH TREFILERIE NEIGES",
+          "away": "F.C. Littoral",
+          "competition": "COUPE ANDRE CAILLOT • J2",
+          "type": "coupe",
+          "time": "14H30",
+          "homeLogo": "https://cdn-transverse.azureedge.net/phlogos/BC582220.jpg",
+          "awayLogo": "/logo.png",
+          "venue": "STADE PELÉ 2 , LE HAVRE"
         },
         {
           "id": "56447770",
