@@ -5,8 +5,9 @@ paiement par carte. Lemnos vend et encaisse sur son compte Stripe ; le site
 calcule la commission due au FC Littoral. L'administration est dans
 `/admin/boutique`, avec le mot de passe admin habituel.
 
-**La boutique est en mode TEST.** Le code refuse toute clé Stripe `sk_live_` et
-tout événement réel : aucun vrai paiement n'est possible.
+**La boutique est en mode TEST par défaut.** Le site de dev et le local refusent
+toute clé Stripe réelle. Le site public ne peut encaisser qu'avec l'interrupteur
+décrit au chapitre 8, à poser à la main le jour de l'ouverture.
 
 ## 1. Essayer en local
 
@@ -41,6 +42,7 @@ public garde ainsi l'ancienne boutique.
 | `RESEND_API_KEY` | non | Envoi des e-mails. Absente : e-mails simulés |
 | `STORE_EMAIL_FROM` | non | Expéditeur, sur un domaine vérifié chez Resend |
 | `BLOB_READ_WRITE_TOKEN` | non | Déjà utilisée : envoi des photos |
+| `STORE_PAYMENTS` | non | `live` = paiements réels, site public seulement (chapitre 8) |
 | `STORE_BASE_URL` | non | Adresse publique, si la détection ne convient pas |
 | `STORE_DISABLED` | non | `1` = retour à l'ancienne boutique |
 
@@ -95,7 +97,7 @@ Date future et CVC quelconques. Ne jamais utiliser une vraie carte.
 - **Catalogue** : au départ, les deux maillots 2026/2027 (domicile et extérieur).
   Ce catalogue initial est dans `data/precommande.ts` ; ensuite tout se modifie
   dans l'admin.
-- **Flocage** : nom (15 caractères) et numéro (2 chiffres), facultatifs. L'export
+- **Flocage** : nom (15 caractères) et numéro (2 chiffres), au moins un des deux. L'export
   fournisseur Excel a une feuille « Flocages » ; en CSV, utiliser l'export détaillé.
 - **Aperçu en direct** : le nom et le numéro saisis s'affichent sur la photo de dos.
   Il est réglé dans `data/flocage.ts` pour les deux photos de dos actuelles. Si une
@@ -198,20 +200,57 @@ commandes, les webhooks et l'admin.
       l'article R221-1 (formulaire de rétractation).
 - [ ] Adhérer à un médiateur de la consommation et indiquer ses coordonnées.
 - [ ] Confirmer retrait, livraison, frais et délais avec le fournisseur.
+- [x] Virements Stripe en manuel : choisi à l'activation du compte (30/12/2026).
+- [x] Tailles : tableau du fournisseur dans `data/tailles.ts`, valable pour les deux maillots.
 - [x] Minimum de 20 : au total, tous modèles confondus.
 - [ ] Délai de remise : estimation de 45 jours après l'expédition, sans date (choix du vendeur).
       À préciser dès que le fournisseur donne une date : sans délai précis, la loi retient 30 jours.
 - [ ] Renseigner lieu et horaires de retrait avant de cliquer sur « Prévenir du retrait ».
-- [ ] Passer les virements Stripe de Lemnos en manuel.
-- [ ] Confirmer les tailles et la limite de 15 lettres du flocage.
+- [ ] Confirmer la limite de 15 lettres du flocage.
 - [ ] Tester avec de vraies clés de TEST Stripe, dont une carte refusée.
 - [ ] Vérifier l'offre Vercel : l'offre gratuite Hobby est réservée à un usage
       personnel ou non commercial.
-- [ ] Décider explicitement du passage en paiement réel. Il demande une
-      modification du code (`STORE_MODE` et le contrôle de clé dans
-      `lib/store/stripe.ts`) ; les commandes de test restent séparées.
+- [ ] Décider explicitement du passage en paiement réel, puis suivre le chapitre 8.
 
-## 8. Tests automatiques
+## 8. Passer en paiements réels
+
+| Site public | Ce que voient les visiteurs | Paiement |
+|---|---|---|
+| Sans `DATABASE_URL` | Ancienne boutique | Aucun |
+| Avec `DATABASE_URL`, sans `STORE_PAYMENTS` | Ancienne boutique ; l'admin est prêt à remplir | Refusé |
+| Avec `STORE_PAYMENTS=live` | Nouvelle boutique | Réel, si la clé et le webhook sont en place |
+
+Garde-fous : seul le mot exact `live` compte, et seulement sur le site public. Une clé
+de test, un événement de test ou un secret de webhook absent bloquent la vente.
+
+**Préparer, sans rien ouvrir.** Toutes les variables vont dans l'environnement
+**Production** de Vercel, jamais dans Preview.
+
+1. Créer une base **neuve** pour le site public, puis `DATABASE_URL`. Ne pas reprendre
+   celle du site de dev, qui contient des commandes de test.
+2. Ajouter `RESEND_API_KEY` et `STORE_EMAIL_FROM`.
+3. Fusionner la branche dans `main` : les visiteurs voient toujours l'ancienne boutique.
+4. Dans `/admin/boutique` du site public : initialiser, remplir **Paramètres**, vérifier
+   les produits, les tailles et les dates.
+5. Dans Stripe, compte réel : créer le webhook vers
+   `https://www.fc-littoral.fr/api/stripe/webhook` avec les événements du chapitre 3,
+   puis `STRIPE_WEBHOOK_SECRET`.
+6. Ajouter la clé secrète réelle dans `STRIPE_SECRET_KEY`. Ne jamais l'écrire dans un
+   fichier du projet ni dans une conversation.
+
+**Ouvrir.**
+
+7. Ajouter `STORE_PAYMENTS` = `live`, puis redéployer. Le bandeau de test disparaît et le
+   tableau de bord affiche « Paiements réels activés ».
+8. La date d'ouverture reste respectée : avant elle, rien ne peut être acheté.
+9. À l'ouverture, passer une vraie commande, vérifier l'e-mail et la commande dans
+   l'admin, puis la rembourser. Stripe garde ses frais.
+
+**Revenir en arrière.** Pour arrêter les ventes : **Paramètres**, fermeture forcée. Ne pas
+retirer `STORE_PAYMENTS` tant que des commandes réelles sont en cours : les clients
+perdraient l'accès à leur commande et les remboursements depuis l'admin seraient bloqués.
+
+## 9. Tests automatiques
 
 ```powershell
 npm run test:boutique

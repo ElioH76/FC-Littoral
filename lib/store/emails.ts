@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 import { SITE_URL } from "@/lib/seo";
 import { db, type Queryable, type Row } from "@/lib/store/db";
 import { DELIVERY_LATER, PICKUP_LATER, formatCents, formatDateTime, printLabel } from "@/lib/store/format";
+import { STORE_MODE } from "@/lib/store/stripe";
 import {
   DELIVERY_MODE_LABELS,
   type Stage,
@@ -21,6 +22,13 @@ import {
  * consultable dans l'admin.
  */
 
+/** Impossible de confondre un message de test avec une vraie commande. */
+const TAG = STORE_MODE === "test" ? "[TEST] " : "";
+const TEST_NOTICE =
+  STORE_MODE === "test"
+    ? `<p style="padding:10px 12px;border:1px solid #C9A227;color:#EAC451;font-size:13px">Commande de test : aucun paiement réel n'a été effectué.</p>`
+    : "";
+
 function esc(s: string): string {
   return s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 }
@@ -33,7 +41,7 @@ function layout(title: string, body: string, settings: StoreSettings): string {
 <div style="height:6px;background:#C9A227;border-right:180px solid #16923F"></div>
 <p style="margin:24px 0 4px;color:#EAC451;font-size:12px;letter-spacing:2px;text-transform:uppercase">${esc(settings.name)} × ${esc(legal.sellerName)}</p>
 <h1 style="margin:0 0 20px;font-size:24px;text-transform:uppercase">${esc(title)}</h1>
-<p style="padding:10px 12px;border:1px solid #C9A227;color:#EAC451;font-size:13px">Commande de test : aucun paiement réel n'a été effectué.</p>
+${TEST_NOTICE}
 ${body}
 <p style="margin-top:32px;border-top:1px solid #2a332a;padding-top:16px;color:#B9BBB3;font-size:12px">Vendeur : ${esc(legal.sellerName)}${contact ? ` · ${esc(contact)}` : ""}</p>
 </div></body></html>`;
@@ -131,7 +139,7 @@ export async function queueWithdrawalEmails(
     order.id,
     "retractation",
     order.email,
-    `[TEST] Commande ${order.number} : rétractation enregistrée`,
+    `${TAG}Commande ${order.number} : rétractation enregistrée`,
     layout(
       "Accusé de réception de votre rétractation",
       `<p style="line-height:1.5">Bonjour ${esc(order.firstName)}, nous avons bien reçu votre déclaration de rétractation :</p>${content}<p style="line-height:1.5">Le vendeur vous écrira pour le retour et le remboursement. Les articles personnalisés ne sont pas concernés.</p>`,
@@ -145,7 +153,7 @@ export async function queueWithdrawalEmails(
       order.id,
       "retractation_admin",
       seller,
-      `[TEST] Rétractation demandée : commande ${order.number}`,
+      `${TAG}Rétractation demandée : commande ${order.number}`,
       layout(
         `Rétractation : commande ${order.number}`,
         `${content}${orderTable(order)}<p style="line-height:1.5">À faire sous 14 jours : rembourser depuis la fiche de la commande. Le remboursement peut attendre le retour de l'article s'il a déjà été remis.</p>`,
@@ -182,8 +190,8 @@ export async function queueRefundEmail(
     `remboursement:${refund.id}`,
     order.email,
     cancelled
-      ? `[TEST] Commande ${order.number} annulée : remboursement de ${amount}`
-      : `[TEST] Commande ${order.number} : remboursement de ${amount}`,
+      ? `${TAG}Commande ${order.number} annulée : remboursement de ${amount}`
+      : `${TAG}Commande ${order.number} : remboursement de ${amount}`,
     layout(
       cancelled ? "Commande annulée et remboursée" : `Remboursement de ${amount}`,
       `<p>Bonjour ${esc(order.firstName)},</p><p style="line-height:1.5">${why}</p><p style="line-height:1.5"><b>${amount}</b> sont renvoyés sur la carte utilisée pour payer. Selon votre banque, le délai est de quelques jours.</p>`,
@@ -199,7 +207,7 @@ export async function queueChangeEmail(q: Queryable, order: StoreOrder, settings
     order.id,
     `modification:${randomUUID()}`,
     order.email,
-    `[TEST] Commande ${order.number} modifiée`,
+    `${TAG}Commande ${order.number} modifiée`,
     layout(
       `Commande ${order.number} modifiée`,
       `<p>Bonjour ${esc(order.firstName)}, votre commande a été modifiée. Voici le nouveau récapitulatif : si quelque chose ne va pas, prévenez-nous vite.</p>${orderTable(order)}${deliveryText(order, settings)}`,
@@ -215,7 +223,7 @@ export async function queueOrderEmails(q: Queryable, order: StoreOrder, settings
     order.id,
     "confirmation",
     order.email,
-    `[TEST] Paiement accepté : commande ${order.number} validée`,
+    `${TAG}Paiement accepté : commande ${order.number} validée`,
     layout(
       "Paiement accepté, commande validée",
       `<p style="line-height:1.5">Bonjour ${esc(order.firstName)}, merci ! Votre paiement est accepté et votre commande <b>${esc(order.number)}</b> est validée. Nous vous écrirons à chaque étape.</p>${orderTable(order)}${deliveryText(order, settings)}${minimumText(settings)}${laterText(order, settings)}${withdrawalText(order)}`,
@@ -228,7 +236,7 @@ export async function queueOrderEmails(q: Queryable, order: StoreOrder, settings
       order.id,
       "notification_admin",
       settings.notificationEmail,
-      `[TEST] Nouvelle commande ${order.number} : ${formatCents(order.totalCents)}`,
+      `${TAG}Nouvelle commande ${order.number} : ${formatCents(order.totalCents)}`,
       layout(
         `Nouvelle commande ${order.number}`,
         `<p>${esc(order.firstName)} ${esc(order.lastName)}<br>${esc(order.email)} · ${esc(order.phone)}<br>Payée le ${formatDateTime(order.paidAt ?? order.createdAt)}</p>${orderTable(order)}${deliveryText(order, settings)}`,
@@ -279,7 +287,7 @@ export async function queueStageEmail(
     order.id,
     `etape_${stage}`,
     order.email,
-    `[TEST] ${subject}`,
+    `${TAG}${subject}`,
     layout(
       title,
       `<p style="line-height:1.5">Bonjour ${esc(order.firstName)},</p><p style="line-height:1.5">${body}</p>${orderTable(order)}${deliveryText(order, settings)}`,

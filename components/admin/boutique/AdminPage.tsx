@@ -3,7 +3,7 @@ import "server-only";
 import { AdminNav, InitPanel, LoginGate } from "@/components/admin/boutique/client";
 import { isAuthenticated } from "@/lib/admin";
 import { initStore, readSettings } from "@/lib/store/catalog";
-import { db, isMissingTable, storeEnabled } from "@/lib/store/db";
+import { db, isMissingTable, storeConfigured } from "@/lib/store/db";
 import type { StoreSettings } from "@/lib/store/types";
 
 /**
@@ -22,7 +22,7 @@ export async function AdminPage({
   if (!isAuthenticated()) return <LoginGate />;
 
   let content: React.ReactNode;
-  if (!storeEnabled()) {
+  if (!storeConfigured()) {
     content = (
       <Notice>
         La boutique de précommande n&apos;est pas activée : la variable <code>DATABASE_URL</code> est

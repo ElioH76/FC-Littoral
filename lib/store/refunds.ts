@@ -23,12 +23,12 @@ export const refundSchema = z.object({
   reason: z.string().trim().max(300),
 });
 
-/** Lance un remboursement chez Stripe (mode test), puis synchronise la commande. */
+/** Lance un remboursement chez Stripe, puis synchronise la commande. */
 export async function refundOrder(
   input: z.infer<typeof refundSchema>,
   { campaign = false } = {},
 ): Promise<void> {
-  stripe(); // échoue tôt si Stripe TEST n'est pas configuré
+  stripe(); // échoue tôt si Stripe n'est pas configuré
   const base = await db();
 
   const request = await base.tx(async (tx) => {

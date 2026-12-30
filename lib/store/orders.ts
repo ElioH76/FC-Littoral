@@ -187,7 +187,7 @@ export async function startCheckout(
 ): Promise<{ url: string; token: string }> {
   const settings = await getFreshSettings();
   assertOpen(settings);
-  const api = stripe(); // échoue tôt si Stripe TEST n'est pas configuré
+  const api = stripe(); // échoue tôt si Stripe n'est pas configuré
   const base = await db();
 
   if (input.replaces) await abandonOrder(input.replaces);

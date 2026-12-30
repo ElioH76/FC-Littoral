@@ -7,6 +7,7 @@ import { StagePanel, UnsentEmails } from "@/components/admin/boutique/StagePanel
 import { StateControl } from "@/components/admin/boutique/client";
 import { ACTOR_LABELS, AUDIT_LABELS } from "@/components/admin/boutique/status";
 import { MinimumBar } from "@/components/boutique/precommande/MinimumBar";
+import { shirtSizes } from "@/data/tailles";
 import { getRefundable } from "@/lib/store/campaign";
 import { countShirts, readProducts } from "@/lib/store/catalog";
 import { db } from "@/lib/store/db";
@@ -14,7 +15,7 @@ import { countUnsent, emailConfigured } from "@/lib/store/emails";
 import { formatCents, formatDateTime, formatShort, saleState, type SalePhase } from "@/lib/store/format";
 import { getStats } from "@/lib/store/reports";
 import { countStages } from "@/lib/store/stages";
-import { stripeStatus } from "@/lib/store/stripe";
+import { IS_PUBLIC_SITE, STORE_MODE, stripeStatus } from "@/lib/store/stripe";
 import type { AdminProduct, StoreSettings } from "@/lib/store/types";
 
 export const metadata: Metadata = {
@@ -45,8 +46,11 @@ export default function DashboardPage() {
         return (
           <div className="space-y-12">
             <p className="border-l-4 border-gold bg-ink-800 px-5 py-3.5 text-sm text-bone">
-              Mode test Stripe : ces chiffres viennent de commandes de test. Aucun argent réel
-              n&apos;est encaissé.
+              {STORE_MODE === "live"
+                ? "Paiements réels activés : chaque commande est encaissée sur le compte Stripe de Lemnos."
+                : IS_PUBLIC_SITE
+                  ? "Boutique en préparation : les visiteurs voient encore l'ancienne boutique. Elle s'affichera quand les paiements réels seront activés."
+                  : "Mode test Stripe : ces chiffres viennent de commandes de test. Aucun argent réel n'est encaissé."}
             </p>
 
             <Metrics>
@@ -171,10 +175,11 @@ function missingItems(s: StoreSettings, products: AdminProduct[]): { text: strin
   const settings = "/admin/boutique/parametres";
   const todo: { text: string; href?: string }[] = [];
   const stripe = stripeStatus();
-  if (stripe === "missing") todo.push({ text: "Clé Stripe TEST absente (STRIPE_SECRET_KEY) : aucun paiement possible." });
-  if (stripe === "live_refused") todo.push({ text: "La clé Stripe n'est pas une clé de test : elle est refusée." });
+  const mode = STORE_MODE === "live" ? "réelle" : "de test";
+  if (stripe === "missing") todo.push({ text: `Clé Stripe ${mode} absente (STRIPE_SECRET_KEY) : aucun paiement possible.` });
+  if (stripe === "wrong_mode") todo.push({ text: `La clé Stripe n'est pas une clé ${mode} : elle est refusée.` });
   if (!process.env.STRIPE_WEBHOOK_SECRET) {
-    todo.push({ text: "Secret du webhook absent (STRIPE_WEBHOOK_SECRET) : les paiements ne seront pas confirmés." });
+    todo.push({ text: "Secret du webhook absent (STRIPE_WEBHOOK_SECRET) : aucun paiement ne peut être confirmé." });
   }
   if (!emailConfigured()) {
     todo.push({ text: "Envoi d'e-mails non configuré (RESEND_API_KEY, STORE_EMAIL_FROM) : les messages sont simulés." });
@@ -197,6 +202,15 @@ function missingItems(s: StoreSettings, products: AdminProduct[]): { text: strin
   if (!s.contactEmail) todo.push({ text: "E-mail de contact pour les clients.", href: settings });
   if (s.pickupEnabled && !s.pickupDetails) todo.push({ text: "Lieu et modalités du retrait au club.", href: settings });
   if (!s.deliveryEstimate) todo.push({ text: "Délai de remise annoncé aux clients.", href: settings });
+  for (const p of products.filter((x) => x.active && x.category === "Maillots")) {
+    const unknown = p.sizes.map((x) => x.label).filter((label) => !shirtSizes.includes(label));
+    if (unknown.length > 0) {
+      todo.push({
+        text: `${p.name} : tailles absentes du tableau du fournisseur (${unknown.join(", ")}).`,
+        href: "/admin/boutique/produits",
+      });
+    }
+  }
   const noCommission = products.filter((p) => p.commissionCents == null);
   if (noCommission.length > 0) {
     todo.push({

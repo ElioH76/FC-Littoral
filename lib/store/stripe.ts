@@ -5,21 +5,29 @@ import Stripe from "stripe";
 import { SITE_URL } from "@/lib/seo";
 import { StoreError } from "@/lib/store/errors";
 
+/** Site public (fc-littoral.fr), par opposition au site de dev et au local. */
+export const IS_PUBLIC_SITE = process.env.VERCEL_ENV === "production";
+
 /**
- * Stripe en mode TEST EXCLUSIVEMENT.
- *
- * Le code refuse toute clé qui n'est pas une clé de test : même une clé LIVE
- * collée par erreur dans les variables d'environnement ne peut rien encaisser.
- * Passer en réel demandera une modification volontaire de ce fichier.
+ * TEST par défaut. Les paiements réels demandent DEUX conditions :
+ *  - `STORE_PAYMENTS` vaut exactement « live » (interrupteur posé à la main) ;
+ *  - le code tourne sur le site public. Le site de dev et le local ne peuvent
+ *    donc jamais encaisser, même mal configurés.
+ * La clé Stripe doit en plus être du même mode, dans les deux sens : une clé de
+ * test sur la vraie boutique validerait des commandes jamais payées.
  */
-export const STORE_MODE = "test" as const;
+export const STORE_MODE: "test" | "live" =
+  IS_PUBLIC_SITE && process.env.STORE_PAYMENTS === "live" ? "live" : "test";
 
-const TEST_KEY = /^(sk|rk)_test_/;
+const KEY = STORE_MODE === "live" ? /^(sk|rk)_live_/ : /^(sk|rk)_test_/;
 
-export function stripeStatus(): "ready" | "missing" | "live_refused" {
+export function stripeStatus(): "ready" | "missing" | "wrong_mode" | "no_webhook" {
   const key = process.env.STRIPE_SECRET_KEY ?? "";
   if (!key) return "missing";
-  return TEST_KEY.test(key) ? "ready" : "live_refused";
+  if (!KEY.test(key)) return "wrong_mode";
+  // En réel, encaisser sans pouvoir confirmer la commande serait pire que refuser.
+  if (STORE_MODE === "live" && !process.env.STRIPE_WEBHOOK_SECRET) return "no_webhook";
+  return "ready";
 }
 
 let client: Stripe | null = null;
@@ -27,9 +35,7 @@ let client: Stripe | null = null;
 export function stripe(): Stripe {
   const status = stripeStatus();
   if (status !== "ready") {
-    if (status === "live_refused") {
-      console.error("[boutique] STRIPE_SECRET_KEY n'est pas une clé de TEST : refusée.");
-    }
+    console.error(`[boutique] Stripe indisponible (${status}), boutique en mode ${STORE_MODE}.`);
     throw new StoreError(
       "stripe_unavailable",
       "Le paiement en ligne n'est pas encore configuré. Réessayez plus tard.",

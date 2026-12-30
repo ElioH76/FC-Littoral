@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 
-import { stripe, stripeStatus } from "@/lib/store/stripe";
+import { STORE_MODE, stripe, stripeStatus } from "@/lib/store/stripe";
 import { handleStripeEvent } from "@/lib/store/webhook";
 
 export const runtime = "nodejs";
@@ -25,9 +25,10 @@ export async function POST(req: Request) {
   } catch {
     return NextResponse.json({ ok: false, error: "bad_signature" }, { status: 400 });
   }
-  if (event.livemode) {
-    console.error("[boutique] événement LIVE refusé:", event.id);
-    return NextResponse.json({ ok: false, error: "live_refused" }, { status: 400 });
+  // Un paiement de test ne valide jamais une vraie commande, ni l'inverse.
+  if (event.livemode !== (STORE_MODE === "live")) {
+    console.error(`[boutique] événement refusé, boutique en mode ${STORE_MODE}:`, event.id);
+    return NextResponse.json({ ok: false, error: "wrong_mode" }, { status: 400 });
   }
 
   try {

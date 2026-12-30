@@ -1,6 +1,7 @@
 import "server-only";
 
 import { SCHEMA_SQL } from "@/lib/store/schema";
+import { IS_PUBLIC_SITE, STORE_MODE } from "@/lib/store/stripe";
 
 /**
  * Accès Postgres de la boutique.
@@ -21,10 +22,17 @@ interface Database extends Queryable {
 }
 
 /**
- * La nouvelle boutique est-elle active ? Sans base configurée en production, le
- * site garde l'ancienne boutique (commande sans paiement, Google Sheet).
+ * La nouvelle boutique est-elle montrée aux visiteurs ? Sinon le site garde
+ * l'ancienne (commande sans paiement, Google Sheet). Sur le site public, elle
+ * n'apparaît qu'avec les paiements réels : personne ne doit pouvoir y passer
+ * une fausse commande avec une carte de test.
  */
 export function storeEnabled(): boolean {
+  return storeConfigured() && (!IS_PUBLIC_SITE || STORE_MODE === "live");
+}
+
+/** Base disponible : l'admin peut tout préparer avant l'ouverture au public. */
+export function storeConfigured(): boolean {
   if (process.env.STORE_DISABLED === "1") return false;
   return Boolean(process.env.DATABASE_URL) || process.env.NODE_ENV !== "production";
 }

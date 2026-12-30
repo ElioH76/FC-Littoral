@@ -1,4 +1,4 @@
-import { adultSizes, childSizes, type SizeRow } from "@/data/tailles";
+import { adultSizes, childSizes, shirtSizes, type SizeRow } from "@/data/tailles";
 import { cn } from "@/lib/utils";
 
 function SizeTable({ title, rows, selected }: { title: string; rows: SizeRow[]; selected: string }) {
@@ -38,7 +38,9 @@ function SizeTable({ title, rows, selected }: { title: string; rows: SizeRow[]; 
 
 /** Conseil de coupe toujours visible, tableau du fournisseur à déplier. */
 export function SizeGuide({ available, selected }: { available: string[]; selected: string }) {
-  const only = (rows: SizeRow[]) => rows.filter((r) => available.includes(r.label));
+  // Une taille en vente absente du tableau : tout montrer plutôt que masquer des lignes.
+  const matched = available.every((label) => shirtSizes.includes(label));
+  const only = (rows: SizeRow[]) => rows.filter((r) => !matched || available.includes(r.label));
   const children = only(childSizes);
   const adults = only(adultSizes);
   return (

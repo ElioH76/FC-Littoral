@@ -1,9 +1,9 @@
-# Rapport de tests, 29 décembre 2026
+# Rapport de tests, 30 décembre 2026
 
-`npm run test:boutique` : **26 tests réussis sur 26** avec la base embarquée. Les 19
-premiers étaient aussi passés sur un vrai serveur PostgreSQL ; les 7 derniers
+`npm run test:boutique` : **30 tests réussis sur 30** avec la base embarquée. Les 19
+premiers étaient aussi passés sur un vrai serveur PostgreSQL ; les 11 derniers
 (modifications, reprise de remboursement, minimum de 20, étapes et e-mails, rétractation,
-pages légales) n'y ont pas été rejoués. Le site est réel ; Stripe et le service
+pages légales, mode réel) n'y ont pas été rejoués. Le site est réel ; Stripe et le service
 d'e-mails sont remplacés par des serveurs locaux, et les webhooks sont signés
 comme ceux de Stripe.
 
@@ -75,3 +75,14 @@ serveur, sans remplir le formulaire en ligne.
 - Les e-mails de production, d'expédition, de retrait et d'annulation avec le vrai
   Resend. Celui de paiement accepté est bien arrivé dans une vraie boîte mail.
 - L'accusé de rétractation avec le vrai Resend.
+
+## Mode réel (faux Stripe local, aucun vrai paiement)
+
+| Situation | Résultat vérifié |
+|---|---|
+| Clé réelle sur le site de dev, même avec `STORE_PAYMENTS=live` | Paiement refusé |
+| Site public sans `STORE_PAYMENTS=live` | Ancienne boutique affichée, admin utilisable |
+| Mode réel avec une clé de test ou sans secret de webhook | Paiement refusé |
+| Mode réel complet | Commande réelle, événement de test refusé, e-mails sans mention « TEST » |
+
+Jamais essayé : un paiement réel. Il se fera à l'ouverture, avec l'accord du vendeur.

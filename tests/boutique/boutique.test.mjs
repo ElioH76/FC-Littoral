@@ -679,6 +679,13 @@ test("pages légales : accessibles, champs manquants signalés, valeurs de l'adm
   assert.match(sheet, /Guide des tailles/);
   assert.match(sheet, /7-8 ans \(22\)/);
   assert.match(sheet, /115-130/);
+  // Taille vendue inconnue du fournisseur : signalée dans l'admin, tableau complet.
+  const rename = (from, to) => t.sql("UPDATE product_sizes SET label = $2 WHERE label = $1", [from, to]);
+  await rename("7-8 ans (22)", "8 ans");
+  await settings({ name: data.name });
+  assert.match(await (await adminGet("/admin/boutique")).text(), /tailles absentes du tableau du fournisseur \(8 ans\)/);
+  assert.match(await get("maillot-domicile-2026-2027"), /7-8 ans \(22\)/);
+  await rename("8 ans", "7-8 ans (22)");
   assert.match(cgv, /L\. 217-1 à L\. 217-32/);
   assert.match(await get("retractation"), /Renoncer au contrat/);
   await settings(data);
@@ -692,4 +699,65 @@ test("clé Stripe LIVE : refusée, aucun paiement possible", { timeout: 60_000 }
   assert.equal(c.status, 503);
   assert.equal(c.code, "stripe_unavailable");
   assert.equal(t.stripe.calls.length, calls);
+});
+
+/* Paiements réels : toujours le faux Stripe local, jamais le vrai. */
+const PUBLIC = { VERCEL_ENV: "production", STORE_BASE_URL: SITE };
+const LIVE = { ...PUBLIC, STORE_PAYMENTS: "live", STRIPE_SECRET_KEY: "sk_live_faux" };
+const restart = async (env) => {
+  await stopSite();
+  await startSite({ ...t.env, ...env });
+};
+
+test("paiements réels : impossibles sur le site de dev, même mal configuré", { timeout: 60_000 }, async () => {
+  const calls = t.stripe.calls.length;
+  await restart({ ...LIVE, VERCEL_ENV: "preview" });
+  const c = await checkout({ items: [line("polo", "M")], total: 2500, who: customer(61) });
+  assert.equal(c.code, "stripe_unavailable");
+  assert.equal(t.stripe.calls.length, calls);
+  assert.match(await (await fetch(`${SITE}/boutique`)).text(), /Boutique en test/);
+});
+
+test("site public sans interrupteur : ancienne boutique, admin prêt", { timeout: 60_000 }, async () => {
+  const calls = t.stripe.calls.length;
+  await restart({ ...PUBLIC, STORE_PAYMENTS: "true" }); // seul « live » compte
+  const c = await checkout({ items: [line("polo", "M")], total: 2500, who: customer(62) });
+  assert.equal(c.status, 404);
+  assert.equal(t.stripe.calls.length, calls);
+  const shop = await (await fetch(`${SITE}/boutique`)).text();
+  assert.doesNotMatch(shop, /Collection officielle|Boutique en test/);
+  assert.match(await (await adminGet("/admin/boutique")).text(), /Boutique en préparation/);
+});
+
+test("paiements réels : clé de test ou webhook absent, rien n'est vendu", { timeout: 90_000 }, async () => {
+  const calls = t.stripe.calls.length;
+  for (const wrong of [{ STRIPE_SECRET_KEY: "sk_test_faux" }, { STRIPE_WEBHOOK_SECRET: "" }]) {
+    await restart({ ...LIVE, ...wrong });
+    const c = await checkout({ items: [line("polo", "M")], total: 2500, who: customer(63) });
+    assert.equal(c.code, "stripe_unavailable");
+  }
+  assert.equal(t.stripe.calls.length, calls);
+});
+
+test("paiements réels activés : commande séparée des tests, sans mention de test", { timeout: 60_000 }, async () => {
+  await restart(LIVE);
+  assert.doesNotMatch(await (await fetch(`${SITE}/boutique`)).text(), /Boutique en test/);
+  const board = await (await adminGet("/admin/boutique")).text();
+  assert.match(board, /Paiements réels activés/);
+  assert.match(board, /Commandes payées<\/dt><dd[^>]*>0</); // les commandes de test ne comptent pas
+
+  const c = await checkout({ items: [line("polo", "M")], total: 2500, who: customer(64) });
+  assert.equal(c.status, 200, JSON.stringify(c));
+  assert.equal((await order(c.token)).mode, "live");
+  const paid = t.stripe.pay(c.session);
+  assert.equal(await sendWebhook(paid), 400); // événement de test : refusé
+  assert.equal((await order(c.token)).payment_status, "pending");
+  assert.equal(await sendWebhook({ ...paid, livemode: true }), 200);
+  assert.equal((await order(c.token)).payment_status, "paid");
+  const mails = await t.sql(
+    "SELECT subject, html FROM emails WHERE order_id = (SELECT id FROM orders WHERE token = $1)",
+    [c.token],
+  );
+  assert.ok(mails.length > 0);
+  for (const m of mails) assert.doesNotMatch(m.subject + m.html, /\[TEST\]|Commande de test/);
 });
