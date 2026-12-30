@@ -74,7 +74,7 @@ export function PrintedBack({
   const text = useRef<SVGTextElement>(null);
   const [width, setWidth] = useState(0);
   const shownName = sampleName ? SAMPLE.name : printName.trim();
-  const shownNumber = sampleNumber ? SAMPLE.number : printNumber;
+  const shownNumber = sampleNumber ? (preview.sampleNumber ?? SAMPLE.number) : printNumber;
   // Un nom long est réduit pour tenir entre les bandes, comme à l'atelier.
   useEffect(() => {
     let current = true;

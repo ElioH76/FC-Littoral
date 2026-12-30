@@ -13,6 +13,8 @@ export interface PrintPreview {
   centerX: number;
   number: { top: number; height: number };
   name: { baseline: number; maxWidth: number };
+  /** Numéro d'exemple de la photo, 10 par défaut. */
+  sampleNumber?: string;
 }
 
 export const printPreviews: Record<string, PrintPreview> = {
@@ -30,5 +32,22 @@ export const printPreviews: Record<string, PrintPreview> = {
     centerX: 502,
     number: { top: 358, height: 316 },
     name: { baseline: 831, maxWidth: 400 },
+  },
+  "/boutique/maillot-gardien-violet-2026-2027-dos.webp": {
+    blank: "/boutique/maillot-gardien-violet-2026-2027-dos-vierge.webp",
+    color: "#F6F6F6",
+    inline: "#2E0F6E",
+    centerX: 506,
+    number: { top: 378, height: 290 },
+    name: { baseline: 815, maxWidth: 400 },
+    sampleNumber: "1",
+  },
+  "/boutique/maillot-gardien-vert-2026-2027-dos.webp": {
+    blank: "/boutique/maillot-gardien-vert-2026-2027-dos-vierge.webp",
+    color: "#F6F6F6",
+    centerX: 506,
+    number: { top: 378, height: 290 },
+    name: { baseline: 815, maxWidth: 400 },
+    sampleNumber: "1",
   },
 };
