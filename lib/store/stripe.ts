@@ -63,6 +63,10 @@ function localApi(): Partial<ConstructorParameters<typeof Stripe>[1] & object> {
 export function baseUrl(req: Request): string {
   if (process.env.STORE_BASE_URL) return process.env.STORE_BASE_URL.replace(/\/$/, "");
   if (process.env.VERCEL_ENV === "production") return SITE_URL;
+  // Site de dev : revenir à l'adresse de départ. L'accès partagé d'un testeur ne
+  // vaut que pour elle ; une autre adresse lui demanderait un compte Vercel.
+  const host = req.headers.get("host");
+  if (host && host === process.env.VERCEL_URL) return `https://${host}`;
   if (process.env.VERCEL_BRANCH_URL) return `https://${process.env.VERCEL_BRANCH_URL}`;
   return new URL(req.url).origin;
 }
