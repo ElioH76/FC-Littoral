@@ -1,5 +1,10 @@
 import "server-only";
 
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+
+import { supplierModels, supplierSize } from "@/data/fournisseur";
+import { shirtSizes } from "@/data/tailles";
 import type { Queryable, Row } from "@/lib/store/db";
 import { formatShort } from "@/lib/store/format";
 import { hydrateOrders } from "@/lib/store/orders";
@@ -136,14 +141,22 @@ export async function listOrders(
 
 /* -------------------------------- Exports -------------------------------- */
 
+interface SupplierLine {
+  reference: string;
+  model: string;
+  size: string;
+  number: string;
+  name: string;
+  quantity: number;
+}
+
 /**
- * Récapitulatif fournisseur : uniquement les articles payés, non remboursés et
- * sans litige. Feuille 1 = une ligne par taille, feuille 2 = tableau des tailles,
- * feuille 3 = flocages (nom et numéro) à réaliser.
+ * Maillots à fabriquer, en anglais : uniquement les articles payés, non remboursés et
+ * sans litige, dans l'ordre du catalogue puis des tailles.
  */
-export async function supplierSheets(q: Queryable): Promise<Sheet[]> {
+async function supplierLines(q: Queryable): Promise<SupplierLine[]> {
   const rows = await q.query(
-    `SELECT i.reference, i.name, i.size, i.print_name, i.print_number,
+    `SELECT i.reference, p.name AS product, i.size, i.print_name, i.print_number,
        SUM(i.quantity - i.refunded_quantity)::int AS quantity,
        MIN(p.sort) AS product_sort,
        MIN(COALESCE(s.sort, 999)) AS size_sort
@@ -152,66 +165,125 @@ export async function supplierSheets(q: Queryable): Promise<Sheet[]> {
      JOIN products p ON p.id = i.product_id
      LEFT JOIN product_sizes s ON s.product_id = i.product_id AND s.label = i.size
      WHERE o.mode = $1 AND o.${LIVE}
-     GROUP BY i.reference, i.name, i.size, i.print_name, i.print_number
+     GROUP BY i.reference, p.name, i.size, i.print_name, i.print_number
      HAVING SUM(i.quantity - i.refunded_quantity) > 0
-     ORDER BY product_sort, i.name, size_sort, i.size, i.print_name, i.print_number`,
+     ORDER BY product_sort, i.reference, p.name, size_sort, i.size, i.print_number, i.print_name`,
     [STORE_MODE],
   );
-
-  const bySize = new Map<string, Row>();
-  const byProduct = new Map<string, { reference: string; name: string; sizes: Map<string, number> }>();
-  for (const r of rows) {
-    const sizeKey = JSON.stringify([r.reference, r.name, r.size]);
-    const line = bySize.get(sizeKey);
-    if (line) line.quantity += r.quantity;
-    else bySize.set(sizeKey, { ...r });
-    const productKey = JSON.stringify([r.reference, r.name]);
-    const product = byProduct.get(productKey) ?? {
+  return rows.map((r) => {
+    const model = supplierModels[r.reference];
+    return {
       reference: r.reference,
-      name: r.name,
-      sizes: new Map<string, number>(),
+      model: model ? `${model.name} - ${model.color}` : r.product,
+      size: supplierSize(r.size),
+      // Dit en toutes lettres : une case vide passerait pour un oubli.
+      number: r.print_number || "(no number)",
+      name: r.print_name || "(no name)",
+      quantity: r.quantity,
     };
-    product.sizes.set(r.size, (product.sizes.get(r.size) ?? 0) + r.quantity);
-    byProduct.set(productKey, product);
-  }
-  const total = (sizes: Map<string, number>) => [...sizes.values()].reduce((a, b) => a + b, 0);
-  const lines = [...bySize.values()];
-  const sizeOrder = new Map<string, number>();
-  for (const l of lines) {
-    sizeOrder.set(l.size, Math.min(sizeOrder.get(l.size) ?? 999, l.size_sort));
-  }
-  const allSizes = [...sizeOrder].sort((a, b) => a[1] - b[1]).map(([s]) => s);
+  });
+}
 
-  return [
-    {
-      name: "Commande fournisseur",
-      header: ["Référence produit", "Produit", "Taille", "Quantité", "Total du produit"],
-      rows: lines.map((l) => [
-        l.reference,
-        l.name,
-        l.size,
-        l.quantity,
-        total(byProduct.get(JSON.stringify([l.reference, l.name]))!.sizes),
+/** Commande fournisseur en CSV : tout dans un seul tableau, sans photo. */
+export async function supplierCsv(q: Queryable): Promise<Sheet> {
+  return {
+    name: "Order",
+    header: ["Reference", "Model", "Size", "Number", "Name", "Quantity"],
+    rows: (await supplierLines(q)).map((l) => [l.reference, l.model, l.size, l.number, l.name, l.quantity]),
+  };
+}
+
+async function supplierPhoto(reference: string, side: "front" | "back"): Promise<Uint8Array | null> {
+  if (!supplierModels[reference]) return null;
+  return readFile(path.join(process.cwd(), "data", "fournisseur", `${reference}-${side}.jpg`));
+}
+
+/**
+ * Commande fournisseur en Excel : un récapitulatif des quantités par taille, puis une
+ * feuille par modèle, avec ses photos et chaque maillot à floquer.
+ */
+export async function supplierSheets(q: Queryable): Promise<Sheet[]> {
+  const lines = await supplierLines(q);
+  const count = (list: SupplierLine[]) => list.reduce((n, l) => n + l.quantity, 0);
+  const pieces = (n: number) => `${n} ${n === 1 ? "piece" : "pieces"}`;
+  const models = [...new Set(lines.map((l) => JSON.stringify([l.reference, l.model])))].map((key) => {
+    const [reference, model] = JSON.parse(key) as [string, string];
+    return { reference, model, lines: lines.filter((l) => l.reference === reference && l.model === model) };
+  });
+  const sizes = [...new Set([...shirtSizes.map(supplierSize), ...lines.map((l) => l.size)])].filter((s) => lines.some((l) => l.size === s));
+  const date = new Date().toLocaleDateString("en-GB", {
+    day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris",
+  });
+  // Un fichier tiré des commandes de test ne doit jamais partir en fabrication.
+  const test = STORE_MODE === "live" ? "" : "TEST, DO NOT PRODUCE - ";
+
+  const thumbs = await Promise.all(models.map((m) => supplierPhoto(m.reference, "front")));
+  const summary: Sheet = {
+    name: "Summary",
+    header: ["Photo", "Model", "Reference", ...sizes, "Total"],
+    rows: [
+      ...models.map((m) => [
+        "",
+        m.model,
+        m.reference,
+        ...sizes.map((s) => count(m.lines.filter((l) => l.size === s)) || ""),
+        count(m.lines),
       ]),
+      ["", "TOTAL", "", ...sizes.map((s) => count(lines.filter((l) => l.size === s))), count(lines)],
+    ],
+    layout: {
+      intro: [
+        { cells: [`${test}FC Littoral - Shirt order`], title: true, height: 28 },
+        { cells: [`${date} - ${pieces(count(lines))} in total. Names and numbers: see the sheet of each model.`], height: 20 },
+      ],
+      widths: [14, 32, 16, ...sizes.map(() => 10), 9],
+      rowHeight: 88,
+      landscape: true,
+      images: thumbs.flatMap((jpeg, i) => (jpeg ? [{ jpeg, col: 0, row: i + 3, width: 86, height: 108 }] : [])),
     },
-    {
-      name: "Pièces par taille",
-      header: ["Référence produit", "Produit", ...allSizes, "Total"],
-      rows: [...byProduct.values()].map((p) => [
-        p.reference,
-        p.name,
-        ...allSizes.map((s) => p.sizes.get(s) ?? 0),
-        total(p.sizes),
-      ]),
-    },
-    {
-      name: "Flocages",
-      header: ["Référence produit", "Produit", "Taille", "Nom floqué", "Numéro", "Quantité"],
-      rows: rows
-        .filter((r) => r.print_name || r.print_number)
-        .map((r) => [r.reference, r.name, r.size, r.print_name, r.print_number, r.quantity]),
-    },
-  ];
+  };
+
+  const used = new Set(["summary"]);
+  const sheets = await Promise.all(
+    models.map(async (m): Promise<Sheet> => {
+      const [front, back] = [await supplierPhoto(m.reference, "front"), await supplierPhoto(m.reference, "back")];
+      return {
+        name: m.model,
+        header: ["Size", "Number", "Name", "Quantity"],
+        rows: m.lines.map((l) => [l.size, l.number, l.name, l.quantity]),
+        layout: {
+          intro: [
+            { cells: [`${test}${m.model}`], title: true, height: 28 },
+            { cells: [`Reference ${m.reference} - ${pieces(count(m.lines))}`], height: 20 },
+            ...(front && back
+              ? [
+                  { cells: [], height: 232 },
+                  { cells: ["Front", "", "Back (sample name and number: print those of the table)"], height: 24 },
+                ]
+              : []),
+          ],
+          widths: [22, 14, 32, 12],
+          rowHeight: 20,
+          images:
+            front && back
+              ? [
+                  { jpeg: front, col: 0, row: 2, width: 240, height: 300 },
+                  { jpeg: back, col: 2, row: 2, width: 240, height: 300 },
+                ]
+              : [],
+        },
+      };
+    }),
+  );
+  // Excel : nom de feuille unique, 31 caractères au plus, sans : \ / ? * [ ]
+  for (const s of sheets) {
+    const base = s.name.replace(/[:\\/?*[\]]/g, "-").replace(/^'+|'+$/g, "").slice(0, 31).trim() || "Model";
+    let name = base;
+    for (let n = 2; used.has(name.toLowerCase()); n++) name = `${base.slice(0, 27)} ${n}`;
+    used.add(name.toLowerCase());
+    s.name = name;
+  }
+  return [summary, ...sheets];
 }
 
 /** Export détaillé : une ligne par article de chaque commande payée. */

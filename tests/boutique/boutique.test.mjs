@@ -285,23 +285,28 @@ test("10. commissions : montant figé, litige suspendu, reversements", async () 
 test("11. exports fournisseur et détaillé, CSV et Excel", async () => {
   const csv = await (await adminGet("/api/admin/boutique/export?type=fournisseur&format=csv")).text();
   const rows = csv.replace(/^\uFEFF/, "").trim().split("\r\n").map((r) => r.split(";"));
-  assert.deepEqual(rows[0], ["Référence produit", "Produit", "Taille", "Quantité", "Total du produit"]);
+  assert.deepEqual(rows[0], ["Reference", "Model", "Size", "Number", "Name", "Quantity"]);
   const expected = await t.sql(`SELECT i.reference, i.size, SUM(i.quantity - i.refunded_quantity)::int AS n
     FROM order_items i JOIN orders o ON o.id = i.order_id WHERE o.payment_status IN ('paid','partially_refunded')
     GROUP BY 1, 2 HAVING SUM(i.quantity - i.refunded_quantity) > 0`);
-  assert.equal(rows.length - 1, expected.length);
   for (const e of expected) {
-    const row = rows.find((r) => r[0] === e.reference && r[2] === e.size);
-    assert.equal(Number(row[3]), e.n, `${e.reference} ${e.size}`);
+    const pieces = rows.filter((r) => r[0] === e.reference && r[2] === e.size.replace(/^(.+) ans \((\d+)\)$/, "$2 (kids $1 yrs)"));
+    assert.equal(pieces.reduce((n, r) => n + Number(r[5]), 0), e.n, `${e.reference} ${e.size}`);
   }
+  assert.equal(rows.slice(1).reduce((n, r) => n + Number(r[5]), 0), expected.reduce((n, e) => n + e.n, 0));
+  assert.ok(rows.some((r) => r[1] === "Home shirt - Yellow" && r[3] === "07" && r[4] === "HARDOUIN"));
   // Tailles dans l'ordre du produit (M avant XL), pas alphabétique.
   const shirt = rows.filter((r) => r[0] === "FCL-DOM-2627").map((r) => r[2]);
   assert.ok(shirt.indexOf("M") < shirt.indexOf("XL"));
 
   const xlsx = new Uint8Array(await (await adminGet("/api/admin/boutique/export?type=fournisseur&format=xlsx")).arrayBuffer());
   const files = unzipSync(xlsx);
-  assert.match(strFromU8(files["xl/workbook.xml"]), /Commande fournisseur.*Pièces par taille.*Flocages/);
-  assert.match(strFromU8(files["xl/worksheets/sheet3.xml"]), /HARDOUIN[^]*07/);
+  assert.match(strFromU8(files["xl/workbook.xml"]), /Summary.*Home shirt - Yellow/);
+  const home = strFromU8(files["xl/worksheets/sheet2.xml"]);
+  assert.match(home, /TEST, DO NOT PRODUCE - Home shirt - Yellow/); // commandes de test : jamais en fabrication
+  assert.match(home, /07<[^]*HARDOUIN/);
+  assert.ok(files["xl/media/photo2-1.jpg"].length > 5000 && files["xl/media/photo2-2.jpg"].length > 5000);
+  assert.ok(!Object.keys(files).some((f) => f.endsWith(".xml") && strFromU8(files[f]).includes("@example.com")));
 
   // Une donnée client ne peut pas devenir une formule Excel.
   await buy({ items: [line("polo", "M")], total: 2500, who: { ...customer(11), lastName: '=1+1;"x"' } });

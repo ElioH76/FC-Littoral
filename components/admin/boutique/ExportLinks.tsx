@@ -3,7 +3,7 @@ import { Download } from "lucide-react";
 const link =
   "inline-flex h-10 items-center gap-2 rounded-md border border-white/20 px-3.5 text-sm font-bold text-bone transition-colors hover:border-gold hover:text-gold-bright";
 
-/** Téléchargements : récapitulatif fournisseur et détail des commandes. */
+/** Téléchargements : commande fournisseur et détail des commandes. */
 export function ExportLinks() {
   const url = (type: string, format: string) => `/api/admin/boutique/export?type=${type}&format=${format}`;
   return (
@@ -12,12 +12,12 @@ export function ExportLinks() {
         {
           type: "fournisseur",
           title: "Export fournisseur",
-          text: "Quantités par produit et par taille. L'Excel ajoute la liste des flocages. Sans coordonnées clients.",
+          text: "En anglais, sans coordonnées clients : modèle, taille, numéro, nom et quantité. L'Excel a les photos, avec une feuille par maillot.",
         },
         {
           type: "detail",
-          title: "Export détaillé",
-          text: "Chaque commande payée, article par article, avec les coordonnées.",
+          title: "Export complet",
+          text: "Pour toi : chaque commande payée, article par article, avec les coordonnées de l'acheteur.",
         },
       ].map((e) => (
         <div key={e.type}>

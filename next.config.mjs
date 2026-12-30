@@ -21,6 +21,8 @@ const nextConfig = {
     // Boutique : drivers Postgres chargés tels quels par Node. PGlite (base
     // embarquée) ne sert qu'en local : exclu des fonctions déployées (27 Mo).
     serverComponentsExternalPackages: ["pg", "@electric-sql/pglite"],
+    // Photos de l'export fournisseur, lues sur le disque par la fonction.
+    outputFileTracingIncludes: { "/api/admin/boutique/export": ["./data/fournisseur/*.jpg"] },
     outputFileTracingExcludes: { "*": ["node_modules/@electric-sql/**"] },
   },
   env: {
