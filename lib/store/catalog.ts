@@ -183,35 +183,6 @@ export interface Storefront {
 
 const TAG = "boutique";
 
-/** Mise à niveau unique : liste provisoire du départ → tailles du fournisseur. */
-const OLD_SIZES = ["6 ans", "8 ans", "10 ans", "12 ans", "14 ans", "XS", "S", "M", "L", "XL", "XXL"];
-
-async function upgradeSizes(): Promise<void> {
-  await (await db()).tx(async (tx) => {
-    for (const { slug, sizes } of preorderProducts) {
-      const [product] = await tx.query("SELECT id FROM products WHERE slug = $1 FOR UPDATE", [slug]);
-      if (!product) continue;
-      const current = await tx.query(
-        "SELECT label, max_quantity FROM product_sizes WHERE product_id = $1",
-        [product.id],
-      );
-      // Liste déjà modifiée à la main, ou quantités limitées : on n'y touche pas.
-      const untouched =
-        current.length === OLD_SIZES.length &&
-        current.every((s) => s.max_quantity == null && OLD_SIZES.includes(s.label));
-      if (!untouched) continue;
-      await tx.query("DELETE FROM product_sizes WHERE product_id = $1", [product.id]);
-      for (const [i, label] of sizes.entries()) {
-        await tx.query(
-          "INSERT INTO product_sizes (product_id, label, sort) VALUES ($1, $2, $3)",
-          [product.id, label, i],
-        );
-      }
-      await audit(tx, "systeme", "produit.modifie", { produit: slug, tailles: "fournisseur" });
-    }
-  });
-}
-
 async function loadStorefront(): Promise<Storefront | null> {
   const base = await db();
   let settings: StoreSettings | null = null;
@@ -226,7 +197,6 @@ async function loadStorefront(): Promise<Storefront | null> {
     await initStore();
     settings = (await readSettings(base))!;
   }
-  await upgradeSizes();
   const { notificationEmail: _private, ...publicSettings } = settings;
   const products = (await readProducts(base)).filter((p) => p.active);
   return {
