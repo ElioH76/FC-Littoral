@@ -54,4 +54,28 @@ export const preorderProducts: PreorderSeed[] = [
       "/boutique/maillot-exterieur-2026-2027-dos.webp",
     ],
   },
+  {
+    ...SHIRT,
+    slug: "maillot-gardien-domicile-2026-2027",
+    reference: "FCL-GKD-2627",
+    name: "Maillot gardien domicile 2026/2027",
+    description:
+      "Le maillot de gardien domicile de la saison, violet à motif camouflage. Manches longues, écusson du club et logo Lemnos sur la poitrine. Au dos : FC Littoral, votre numéro et votre nom.",
+    images: [
+      "/boutique/maillot-gardien-violet-2026-2027-face.webp",
+      "/boutique/maillot-gardien-violet-2026-2027-dos.webp",
+    ],
+  },
+  {
+    ...SHIRT,
+    slug: "maillot-gardien-exterieur-2026-2027",
+    reference: "FCL-GKE-2627",
+    name: "Maillot gardien extérieur 2026/2027",
+    description:
+      "Le maillot de gardien extérieur de la saison, vert à manches longues et motifs vert foncé. Écusson du club et logo Lemnos sur la poitrine. Au dos : FC Littoral, votre numéro et votre nom.",
+    images: [
+      "/boutique/maillot-gardien-vert-2026-2027-face.webp",
+      "/boutique/maillot-gardien-vert-2026-2027-dos.webp",
+    ],
+  },
 ];

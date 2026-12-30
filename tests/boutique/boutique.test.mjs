@@ -34,9 +34,12 @@ before(async () => {
   await login();
   const r = await admin("init");
   assert.equal(r.ok, true, r.error);
-  // Seuls les deux maillots de la saison sont en vente au départ.
+  // Seuls les maillots de la saison sont en vente au départ.
   const seeded = await t.sql("SELECT slug, commission_cents, personalization FROM products ORDER BY sort");
-  assert.deepEqual(seeded, ["maillot-domicile-2026-2027", "maillot-exterieur-2026-2027"].map((slug) => ({
+  assert.deepEqual(seeded, [
+    "maillot-domicile-2026-2027", "maillot-exterieur-2026-2027",
+    "maillot-gardien-domicile-2026-2027", "maillot-gardien-exterieur-2026-2027",
+  ].map((slug) => ({
     slug, commission_cents: 500, personalization: true,
   })));
   // Articles supplémentaires, propres aux tests (panier varié, autres commissions).
@@ -690,6 +693,21 @@ test("pages légales : accessibles, champs manquants signalés, valeurs de l'adm
   assert.match(await get("retractation"), /Renoncer au contrat/);
   assert.match(await get("test"), /4242 4242 4242 4242/);
   await settings(data);
+});
+
+test("maillots gardien : ajoutés une seule fois à une boutique déjà créée", async () => {
+  const keepers = () => t.sql("SELECT slug, price_cents, commission_cents, (SELECT count(*)::int FROM product_sizes WHERE product_id = products.id) AS sizes FROM products WHERE slug LIKE 'maillot-gardien-%-2026-2027' ORDER BY sort");
+  const before = await keepers();
+  assert.deepEqual(before.map((p) => [p.price_cents, p.commission_cents, p.sizes]), [[4500, 500, 15], [4500, 500, 15]]);
+  // Boutique créée avant leur arrivée : ils apparaissent à la prochaine visite de l'admin.
+  await t.sql("DELETE FROM products WHERE slug LIKE 'maillot-gardien-%-2026-2027'");
+  await t.sql("DELETE FROM audit_log WHERE action = 'catalogue.gardiens'");
+  await Promise.all([adminGet("/admin/boutique/produits"), adminGet("/admin/boutique/produits")]);
+  assert.deepEqual(await keepers(), before);
+  // Supprimés ensuite par l'admin : ils ne reviennent pas.
+  await t.sql("DELETE FROM products WHERE slug LIKE 'maillot-gardien-%-2026-2027'");
+  await adminGet("/admin/boutique/produits");
+  assert.deepEqual(await keepers(), []);
 });
 
 test("clé Stripe LIVE : refusée, aucun paiement possible", { timeout: 60_000 }, async () => {

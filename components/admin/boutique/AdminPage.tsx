@@ -2,7 +2,7 @@ import "server-only";
 
 import { AdminNav, InitPanel, LoginGate } from "@/components/admin/boutique/client";
 import { isAuthenticated } from "@/lib/admin";
-import { initStore, readSettings } from "@/lib/store/catalog";
+import { addNewShirts, initStore, readSettings } from "@/lib/store/catalog";
 import { db, isMissingTable, storeConfigured } from "@/lib/store/db";
 import type { StoreSettings } from "@/lib/store/types";
 
@@ -61,6 +61,7 @@ async function loadSettings(): Promise<StoreSettings | null | "error"> {
       await initStore();
       settings = await readSettings(base);
     }
+    if (settings) await addNewShirts();
     return settings;
   } catch (e) {
     if (isMissingTable(e)) return null;

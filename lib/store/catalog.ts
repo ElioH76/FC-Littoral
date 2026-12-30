@@ -3,7 +3,7 @@ import "server-only";
 import { revalidateTag, unstable_cache } from "next/cache";
 import { cache } from "react";
 
-import { preorderProducts } from "@/data/precommande";
+import { preorderProducts, type PreorderSeed } from "@/data/precommande";
 import { audit, db, isMissingTable, type Queryable } from "@/lib/store/db";
 import { SCHEMA_SQL } from "@/lib/store/schema";
 import { STORE_MODE } from "@/lib/store/stripe";
@@ -137,6 +137,51 @@ export async function countShirts(q: Queryable): Promise<number> {
 
 /* ---------------------------- Initialisation ---------------------------- */
 
+async function insertSeed(tx: Queryable, p: PreorderSeed, sort: number): Promise<boolean> {
+  const [row] = await tx.query(
+    `INSERT INTO products (slug, reference, name, description, category, price_cents,
+       commission_cents, images, personalization, active, sort)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,true,$10)
+     ON CONFLICT DO NOTHING RETURNING id`,
+    [
+      p.slug, p.reference, p.name, p.description, p.category, p.priceCents,
+      p.commissionCents, JSON.stringify(p.images), p.personalization, sort,
+    ],
+  );
+  if (!row) return false;
+  for (const [i, label] of p.sizes.entries()) {
+    await tx.query(
+      "INSERT INTO product_sizes (product_id, label, sort) VALUES ($1, $2, $3)",
+      [row.id, label, i],
+    );
+  }
+  return true;
+}
+
+/** Maillots ajoutés au catalogue après la création des premières boutiques. */
+const ADDED_SLUGS = ["maillot-gardien-domicile-2026-2027", "maillot-gardien-exterieur-2026-2027"];
+const ADDED_ACTION = "catalogue.gardiens";
+
+/**
+ * Ajoute ces maillots à une boutique déjà créée, une seule fois : le journal en garde
+ * la trace, pour ne pas les remettre si l'admin les modifie ou les supprime ensuite.
+ */
+export async function addNewShirts(): Promise<void> {
+  const base = await db();
+  const done = (q: Queryable) =>
+    q.query("SELECT 1 FROM audit_log WHERE action = $1 LIMIT 1", [ADDED_ACTION]);
+  if ((await done(base)).length) return;
+  await base.tx(async (tx) => {
+    await tx.query("SELECT pg_advisory_xact_lock(760901)");
+    if ((await done(tx)).length) return;
+    const [{ next }] = await tx.query("SELECT COALESCE(MAX(sort) + 1, 0)::int AS next FROM products");
+    for (const [i, slug] of ADDED_SLUGS.entries()) {
+      await insertSeed(tx, preorderProducts.find((p) => p.slug === slug)!, next + i);
+    }
+    await audit(tx, "systeme", ADDED_ACTION, { produits: ADDED_SLUGS });
+  });
+}
+
 /**
  * Crée les tables puis, si la boutique est vide, y copie le catalogue de départ.
  * Aucune commande ni statistique de démonstration n'est créée.
@@ -150,24 +195,9 @@ export async function initStore(): Promise<void> {
     await writeSettings(tx, DEFAULT_SETTINGS);
     let sort = 0;
     for (const p of preorderProducts) {
-      const [row] = await tx.query(
-        `INSERT INTO products (slug, reference, name, description, category, price_cents,
-           commission_cents, images, personalization, active, sort)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,true,$10)
-         ON CONFLICT (slug) DO NOTHING RETURNING id`,
-        [
-          p.slug, p.reference, p.name, p.description, p.category, p.priceCents,
-          p.commissionCents, JSON.stringify(p.images), p.personalization, sort++,
-        ],
-      );
-      if (!row) continue;
-      for (const [i, label] of p.sizes.entries()) {
-        await tx.query(
-          "INSERT INTO product_sizes (product_id, label, sort) VALUES ($1, $2, $3)",
-          [row.id, label, i],
-        );
-      }
+      if (await insertSeed(tx, p, sort)) sort++;
     }
+    await audit(tx, "systeme", ADDED_ACTION, { produits: ADDED_SLUGS });
     await audit(tx, "systeme", "boutique.initialisee", { produits: sort });
   });
 }
@@ -197,6 +227,7 @@ async function loadStorefront(): Promise<Storefront | null> {
     await initStore();
     settings = (await readSettings(base))!;
   }
+  await addNewShirts();
   const { notificationEmail: _private, ...publicSettings } = settings;
   const products = (await readProducts(base)).filter((p) => p.active);
   return {
@@ -220,7 +251,7 @@ async function loadStorefront(): Promise<Storefront | null> {
   };
 }
 
-const cachedStorefront = unstable_cache(loadStorefront, ["boutique-vitrine-3"], {
+const cachedStorefront = unstable_cache(loadStorefront, ["boutique-vitrine-4"], {
   tags: [TAG],
   revalidate: 3600,
 });
