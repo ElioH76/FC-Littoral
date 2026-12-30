@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, Loader2, Plus, Upload, X } from "lucide-react";
 
 import { ErrorText, Labeled, area, field, useAdminAction } from "@/components/admin/boutique/client";
 import { Button } from "@/components/ui/button";
+import { shirtSizes } from "@/data/tailles";
 import { centsToInput, formatCents, parseEuros } from "@/lib/store/format";
 import { CATEGORIES, ONE_SIZE, type AdminProduct } from "@/lib/store/types";
 import type { ProductCategory } from "@/types";
@@ -356,6 +357,23 @@ function Editor({ initial, onClose }: { initial: Draft; onClose: () => void }) {
           <Button size="sm" variant="outline" className="w-fit rounded-md" onClick={() => set("sizes", [...d.sizes, { label: "", max: "" }])}>
             <Plus /> Ajouter une taille
           </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            className="h-auto w-fit whitespace-normal rounded-md py-2"
+            onClick={() =>
+              set("sizes", shirtSizes.map((label) => ({
+                label,
+                max: d.sizes.find((s) => s.label === label)?.max ?? "",
+              })))
+            }
+          >
+            Mettre les tailles maillot du fournisseur
+          </Button>
+          <p className="text-sm text-bone-dim">
+            Remplace la liste ci-dessus. Retire ensuite celles que tu ne vends pas, puis enregistre.
+            Le tableau des tailles de la fiche suit cette liste.
+          </p>
         </div>
       </fieldset>
 

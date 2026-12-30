@@ -9,6 +9,7 @@ import { useCart } from "@/components/boutique/precommande/cart";
 import { MinimumNote } from "@/components/boutique/precommande/MinimumBar";
 import { PrintedBack, type Print } from "@/components/boutique/precommande/PrintedBack";
 import { SaleNotice, useSale, type SaleDates } from "@/components/boutique/precommande/sale";
+import { SizeGuide } from "@/components/boutique/precommande/SizeGuide";
 import { QuantityStepper, inputClass, squared } from "@/components/boutique/precommande/ui";
 import { Button } from "@/components/ui/button";
 import { printPreviews } from "@/data/flocage";
@@ -144,11 +145,7 @@ export function ProductDetail({
                   </p>
                 )}
                 {product.personalization && (
-                  <p className="mt-3 max-w-md text-sm leading-relaxed text-bone-dim">
-                    <strong className="text-bone">Guide des tailles.</strong> Vous aimez le maillot
-                    près du corps ? Prenez votre taille habituelle. Vous le préférez plus ample ?
-                    Prenez une taille au-dessus.
-                  </p>
+                  <SizeGuide available={product.sizes.map((s) => s.label)} selected={size} />
                 )}
               </fieldset>
             )}

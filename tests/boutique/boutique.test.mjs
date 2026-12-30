@@ -675,7 +675,10 @@ test("pages légales : accessibles, champs manquants signalés, valeurs de l'adm
   assert.match(cgv, /Erreur de notre part/);
   assert.match(cgv, /environ 45 jours/);
   assert.match(cgv, /dès l(&#x27;|')expédition de votre commande/);
-  assert.match(await get("maillot-domicile-2026-2027"), /Guide des tailles/);
+  const sheet = await get("maillot-domicile-2026-2027");
+  assert.match(sheet, /Guide des tailles/);
+  assert.match(sheet, /7-8 ans \(22\)/);
+  assert.match(sheet, /115-130/);
   assert.match(cgv, /L\. 217-1 à L\. 217-32/);
   assert.match(await get("retractation"), /Renoncer au contrat/);
   await settings(data);

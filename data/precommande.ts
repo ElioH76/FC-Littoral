@@ -1,3 +1,4 @@
+import { shirtSizes } from "@/data/tailles";
 import type { ProductCategory } from "@/types";
 
 /**
@@ -25,7 +26,7 @@ const SHIRT = {
   priceCents: 4500,
   commissionCents: 500,
   personalization: true,
-  sizes: ["6 ans", "8 ans", "10 ans", "12 ans", "14 ans", "XS", "S", "M", "L", "XL", "XXL"],
+  sizes: shirtSizes,
 };
 
 export const preorderProducts: PreorderSeed[] = [

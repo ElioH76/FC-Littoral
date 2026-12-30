@@ -21,7 +21,7 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   heroTitle: "La boutique du FC Littoral",
   heroSubtitle: "Équipez-vous aux couleurs du club.",
   opensAt: "2027-01-01T17:00:00.000Z", // 1er janvier 2027 à 18h00, heure de Paris
-  closesAt: "2027-01-30T23:00:00.000Z", // 31 janvier 2027 à 00h00, heure de Paris
+  closesAt: "2027-02-14T22:59:00.000Z", // 14 février 2027 à 23h59, heure de Paris
   override: "auto",
   currency: "EUR",
   minimumQuantity: 20,
