@@ -688,6 +688,7 @@ test("pages légales : accessibles, champs manquants signalés, valeurs de l'adm
   await rename("8 ans", "7-8 ans (22)");
   assert.match(cgv, /L\. 217-1 à L\. 217-32/);
   assert.match(await get("retractation"), /Renoncer au contrat/);
+  assert.match(await get("test"), /4242 4242 4242 4242/);
   await settings(data);
 });
 
@@ -742,6 +743,7 @@ test("paiements réels : clé de test ou webhook absent, rien n'est vendu", { ti
 test("paiements réels activés : commande séparée des tests, sans mention de test", { timeout: 60_000 }, async () => {
   await restart(LIVE);
   assert.doesNotMatch(await (await fetch(`${SITE}/boutique`)).text(), /Boutique en test/);
+  assert.equal((await fetch(`${SITE}/boutique/test`)).status, 404); // pas de cartes fictives en réel
   const board = await (await adminGet("/admin/boutique")).text();
   assert.match(board, /Paiements réels activés/);
   assert.match(board, /Commandes payées<\/dt><dd[^>]*>0</); // les commandes de test ne comptent pas

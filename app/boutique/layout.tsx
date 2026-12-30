@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { CartProvider } from "@/components/boutique/precommande/cart";
 import { StoreBar } from "@/components/boutique/precommande/StoreBar";
 import { getStorefront } from "@/lib/store/catalog";
@@ -11,7 +13,10 @@ export default async function BoutiqueLayout({ children }: { children: React.Rea
     <CartProvider>
       {STORE_MODE === "test" && (
         <p className="bg-gold px-4 py-2 text-center text-sm font-bold text-ink">
-          Boutique en test : aucun paiement réel, aucune commande ne sera livrée.
+          Boutique en test : aucun paiement réel, aucune commande ne sera livrée.{" "}
+          <Link href="/boutique/test" className="whitespace-nowrap underline underline-offset-4">
+            Cartes fictives et fiche de test
+          </Link>
         </p>
       )}
       {store && (

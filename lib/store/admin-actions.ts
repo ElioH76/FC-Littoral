@@ -34,7 +34,7 @@ import { CATEGORIES, ONE_SIZE } from "@/lib/store/types";
 /** Pages de la boutique : un produit ne peut pas prendre leur adresse. */
 const RESERVED_SLUGS = [
   "panier", "commande", "confirmation", "annulation",
-  "cgv", "confidentialite", "mentions-legales", "retractation",
+  "cgv", "confidentialite", "mentions-legales", "retractation", "test",
 ];
 
 /** Image du site (/…) ou envoyée depuis l'admin (Vercel Blob) : seuls hôtes autorisés. */
