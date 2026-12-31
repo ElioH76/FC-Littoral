@@ -181,8 +181,14 @@ export default function TermsPage() {
             <h2>10. Réclamations et médiation</h2>
             <p>Écrivez d&apos;abord au vendeur : {email}.</p>
             <p>
-              Si sa réponse ne vous convient pas, vous pouvez saisir gratuitement le médiateur de la
-              consommation : <Info value={s.legal.mediator} label="Médiateur" />
+              Conformément aux articles L. 611-1, R. 612-1 et suivants du Code de la consommation, si
+              votre réclamation écrite n&apos;a pas obtenu satisfaction ou de réponse dans un délai de
+              deux mois, vous pouvez la soumettre gratuitement au médiateur de la consommation. Il
+              doit être saisi au plus tard un an après votre réclamation initiale.
+            </p>
+            <p>
+              Le médiateur peut être saisi en ligne ou par courrier :<br />
+              <Info value={s.legal.mediator} label="Médiateur" />
             </p>
             <h2>11. Droit applicable</h2>
             <p>
