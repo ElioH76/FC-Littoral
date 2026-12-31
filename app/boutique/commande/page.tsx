@@ -3,15 +3,15 @@ import { notFound, redirect } from "next/navigation";
 
 import { CheckoutForm } from "@/components/boutique/precommande/CheckoutForm";
 import { StoreShell, StoreUnavailable } from "@/components/boutique/precommande/StoreShell";
-import { getStorefront } from "@/lib/store/catalog";
 import { storeEnabled } from "@/lib/store/db";
 import { notYetOpen } from "@/lib/store/format";
+import { getVisitorStorefront } from "@/lib/store/preview";
 
 export const metadata: Metadata = { title: "Commande", robots: { index: false } };
 
 export default async function CheckoutPage() {
   if (!storeEnabled()) notFound();
-  const store = await getStorefront();
+  const store = await getVisitorStorefront();
   if (!store) return <StoreUnavailable />;
   if (notYetOpen(store.settings)) redirect("/boutique");
   const { minimumQuantity } = store.settings;

@@ -240,6 +240,21 @@ test("9. après la fermeture : refus côté serveur, réouverture manuelle possi
     assert.doesNotMatch(await r.text(), /maillot-domicile-2026-2027-(face|dos)|Maillot domicile/, path);
   }
   assert.equal((await fetch(`${SITE}/boutique/cgv`)).status, 200);
+  // Seul l'administrateur connecté voit la boutique et peut y commander avant l'heure.
+  for (const path of ["", "/maillot-domicile-2026-2027", "/commande"]) {
+    const page = await (await adminGet(`/boutique${path}`)).text();
+    assert.match(page, /Accès admin avant l/, path);
+    assert.match(page, /Maillot domicile 2026\/2027/, path);
+  }
+  const early = { items: [line("maillot-domicile-2026-2027", "L")], total: 4500, who: customer(94) };
+  const forged = await fetch(`${SITE}/boutique`, { headers: { cookie: "fcl_admin=faux" } });
+  assert.match(await forged.text(), /La boutique ouvre bientôt/);
+  assert.equal((await checkout(early)).code, "upcoming");
+  assert.equal((await checkout({ ...early, asAdmin: true })).status, 200);
+  assert.equal((await admin("set-state", { override: "closed" })).ok, true);
+  assert.equal((await checkout({ ...early, asAdmin: true })).code, "closed");
+  assert.match(await (await adminGet("/boutique")).text(), /La boutique ouvre bientôt/);
+  assert.equal((await admin("set-state", { override: "auto" })).ok, true);
   // À l'heure dite, la boutique s'ouvre sans aucune action dans l'admin.
   await settings({ opensAt: new Date(Date.now() + 4000).toISOString() });
   assert.match(await (await fetch(`${SITE}/boutique`)).text(), /La boutique ouvre bientôt/);

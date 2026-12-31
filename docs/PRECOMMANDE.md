@@ -246,7 +246,8 @@ de test, un événement de test ou un secret de webhook absent bloquent la vente
    tableau de bord affiche « Paiements réels activés ».
 8. Avant la date d'ouverture, `/boutique` affiche un écran d'attente avec compte à
    rebours : la collection est cachée et rien ne peut être acheté. La boutique apparaît
-   seule à l'heure dite (heure du serveur).
+   seule à l'heure dite (heure du serveur). Un administrateur connecté y a déjà accès et
+   peut commander, pour un essai réel ; sa commande compte comme les autres.
 9. À l'ouverture, passer une vraie commande, vérifier l'e-mail et la commande dans
    l'admin, puis la rembourser. Stripe garde ses frais.
 

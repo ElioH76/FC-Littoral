@@ -264,10 +264,10 @@ export const line = (slug, size, quantity = 1, printName = "", printNumber = /bo
   slug, size, quantity, printName, printNumber,
 });
 
-export async function checkout({ items, total, who = customer(), key = randomUUID(), ...rest }) {
+export async function checkout({ items, total, who = customer(), key = randomUUID(), asAdmin = false, ...rest }) {
   const res = await fetch(`${SITE}/api/boutique/checkout`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...(asAdmin && { cookie }) },
     body: JSON.stringify({
       idempotencyKey: key,
       expectedTotalCents: total,

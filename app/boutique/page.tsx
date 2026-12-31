@@ -5,12 +5,12 @@ import { ComingSoon } from "@/components/boutique/precommande/ComingSoon";
 import { StoreHome } from "@/components/boutique/precommande/StoreHome";
 import { StoreUnavailable } from "@/components/boutique/precommande/StoreShell";
 import { pageMetadata } from "@/lib/seo";
-import { getStorefront } from "@/lib/store/catalog";
 import { storeEnabled } from "@/lib/store/db";
 import { notYetOpen } from "@/lib/store/format";
+import { getVisitorStorefront } from "@/lib/store/preview";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const store = storeEnabled() ? await getStorefront() : null;
+  const store = storeEnabled() ? await getVisitorStorefront() : null;
   return pageMetadata({
     title: store?.settings.name ?? "Boutique",
     description:
@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function BoutiquePage() {
   if (!storeEnabled()) return <LegacyShopPage />;
-  const store = await getStorefront();
+  const store = await getVisitorStorefront();
   if (!store) return <StoreUnavailable />;
   if (notYetOpen(store.settings)) {
     const { opensAt, closesAt, override } = store.settings;

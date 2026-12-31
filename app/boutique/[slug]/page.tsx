@@ -4,14 +4,14 @@ import { notFound, redirect } from "next/navigation";
 import { ProductDetail } from "@/components/boutique/precommande/ProductDetail";
 import { StoreUnavailable } from "@/components/boutique/precommande/StoreShell";
 import { pageMetadata } from "@/lib/seo";
-import { getStorefront } from "@/lib/store/catalog";
 import { storeEnabled } from "@/lib/store/db";
 import { notYetOpen } from "@/lib/store/format";
+import { getVisitorStorefront } from "@/lib/store/preview";
 
 type Props = { params: { slug: string } };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const store = storeEnabled() ? await getStorefront() : null;
+  const store = storeEnabled() ? await getVisitorStorefront() : null;
   const product = store?.products.find((p) => p.slug === params.slug);
   if (!product || !store || notYetOpen(store.settings)) return { title: "Boutique" };
   return pageMetadata({
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProductPage({ params }: Props) {
   if (!storeEnabled()) notFound();
-  const store = await getStorefront();
+  const store = await getVisitorStorefront();
   if (!store) return <StoreUnavailable />;
   if (notYetOpen(store.settings)) redirect("/boutique");
   const product = store.products.find((p) => p.slug === params.slug);

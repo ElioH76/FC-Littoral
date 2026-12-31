@@ -161,12 +161,13 @@ export async function getResumeUrl(token: string): Promise<string | null> {
 
 /* ------------------------------- Création ------------------------------- */
 
-export function assertOpen(settings: StoreSettings): void {
+/** `early` : administrateur connecté, autorisé à essayer la boutique avant l'ouverture. */
+export function assertOpen(settings: StoreSettings, early = false): void {
   const { phase } = saleState(settings);
   if (phase === "closed") {
     throw new StoreError("closed", "Les précommandes sont terminées.", 403);
   }
-  if (phase === "upcoming") {
+  if (phase === "upcoming" && !early) {
     throw new StoreError(
       "upcoming",
       `Les précommandes ouvrent le ${formatDateTime(settings.opensAt!)}.`,
@@ -184,9 +185,10 @@ type Created = { orderId: string; token: string; paid: boolean; url: string | nu
 export async function startCheckout(
   input: CheckoutInput,
   origin: string,
+  early = false,
 ): Promise<{ url: string; token: string }> {
   const settings = await getFreshSettings();
-  assertOpen(settings);
+  assertOpen(settings, early);
   const api = stripe(); // échoue tôt si Stripe n'est pas configuré
   const base = await db();
 
