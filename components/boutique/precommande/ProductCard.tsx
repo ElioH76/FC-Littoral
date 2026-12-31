@@ -11,12 +11,9 @@ export function isSoldOut(p: StoreProduct): boolean {
 export function ProductCard({
   product,
   priority,
-  starred,
 }: {
   product: StoreProduct;
   priority?: boolean;
-  /** Astérisque renvoyant au minimum de ventes, affiché sous la grille. */
-  starred?: boolean;
 }) {
   const soldOut = isSoldOut(product);
   return (
@@ -50,7 +47,7 @@ export function ProductCard({
         </h3>
         <p className="mt-1.5 line-clamp-2 flex-1 text-sm text-bone-dim">{product.description}</p>
         <p className="mt-3 font-display text-2xl text-gold-bright">
-          {formatCents(product.priceCents)} <span className="font-sans text-xs text-bone-dim">TTC{starred && " *"}</span>
+          {formatCents(product.priceCents)} <span className="font-sans text-xs text-bone-dim">TTC</span>
         </p>
         <span
           aria-hidden

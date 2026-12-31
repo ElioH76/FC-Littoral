@@ -3,8 +3,9 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 
 import { SITE_URL } from "@/lib/seo";
+import { countShirts } from "@/lib/store/catalog";
 import { db, type Queryable, type Row } from "@/lib/store/db";
-import { DELIVERY_LATER, PICKUP_LATER, formatCents, formatDateTime, printLabel } from "@/lib/store/format";
+import { DELIVERY_LATER, PICKUP_LATER, formatCents, formatDateTime, minimumSentence, printLabel } from "@/lib/store/format";
 import { STORE_MODE } from "@/lib/store/stripe";
 import {
   DELIVERY_MODE_LABELS,
@@ -97,9 +98,10 @@ async function queue(
 }
 
 /** Rappel du minimum de vente, tant qu'il conditionne la commande. */
-function minimumText(settings: StoreSettings): string {
-  if (settings.minimumQuantity === 0) return "";
-  return `<p style="line-height:1.5;color:#B9BBB3">Les maillots sont fabriqués si au moins ${settings.minimumQuantity} sont commandés${settings.closesAt ? ` avant le ${formatDateTime(settings.closesAt)}` : ""}. Sinon, votre commande est annulée et intégralement remboursée.</p>`;
+async function minimumText(q: Queryable, settings: StoreSettings): Promise<string> {
+  const minimum = settings.minimumQuantity;
+  if (minimum === 0 || (await countShirts(q)) >= minimum) return "";
+  return `<p style="line-height:1.5;color:#B9BBB3">${minimumSentence(minimum)}</p>`;
 }
 
 /** Adresse du site dans les e-mails : le site de dev renvoie vers lui-même. */
@@ -226,7 +228,7 @@ export async function queueOrderEmails(q: Queryable, order: StoreOrder, settings
     `${TAG}Paiement accepté : commande ${order.number} validée`,
     layout(
       "Paiement accepté, commande validée",
-      `<p style="line-height:1.5">Bonjour ${esc(order.firstName)}, merci ! Votre paiement est accepté et votre commande <b>${esc(order.number)}</b> est validée. Nous vous écrirons à chaque étape.</p>${orderTable(order)}${deliveryText(order, settings)}${minimumText(settings)}${laterText(order, settings)}${withdrawalText(order)}`,
+      `<p style="line-height:1.5">Bonjour ${esc(order.firstName)}, merci ! Votre paiement est accepté et votre commande <b>${esc(order.number)}</b> est validée. Nous vous écrirons à chaque étape.</p>${orderTable(order)}${deliveryText(order, settings)}${await minimumText(q, settings)}${laterText(order, settings)}${withdrawalText(order)}`,
       settings,
     ),
   );

@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 
-import { MinimumBar } from "@/components/boutique/precommande/MinimumBar";
 import { formatDateTime, saleState, type SalePhase } from "@/lib/store/format";
 import type { PublicSettings } from "@/lib/store/types";
 import { cn } from "@/lib/utils";
@@ -74,32 +73,6 @@ export function Countdown({ sale, renderedAt }: { sale: SaleDates; renderedAt: n
           </div>
         ))}
       </div>
-    </div>
-  );
-}
-
-/** Accueil : où en est-on du minimum de maillots ? Masqué une fois la vente fermée. */
-export function MinimumProgress({
-  sale,
-  renderedAt,
-  sold,
-  minimum,
-}: {
-  sale: SaleDates;
-  renderedAt: number;
-  sold: number;
-  minimum: number;
-}) {
-  const { phase } = useSale(sale, renderedAt);
-  if (minimum === 0 || phase === "closed") return null;
-  return (
-    <div className="mt-6 max-w-sm">
-      <MinimumBar sold={sold} minimum={minimum} />
-      {sold < minimum && (
-        <p className="mt-2 text-sm text-bone-dim">
-          Si le minimum n&apos;est pas atteint à la clôture, vous êtes remboursé intégralement.
-        </p>
-      )}
     </div>
   );
 }

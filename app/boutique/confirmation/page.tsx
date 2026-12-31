@@ -70,12 +70,6 @@ export default async function ConfirmationPage({ searchParams }: Props) {
               ? settings?.pickupDetails || `Retrait au club. ${PICKUP_LATER}`
               : "Livraison à l'adresse indiquée lors de la commande."}
           </p>
-          {!refunded && settings && settings.minimumQuantity > 0 && order.deliveryStatus === "en_attente" && (
-            <p className="mt-2 max-w-prose text-bone-dim">
-              Les maillots sont fabriqués si au moins {settings.minimumQuantity} sont commandés. Sinon,
-              vous êtes remboursé intégralement.
-            </p>
-          )}
           {!refunded && order.deliveryStatus === "en_attente" && (
             <p className="mt-2 text-bone-dim">{settings?.deliveryEstimate || DELIVERY_LATER}</p>
           )}

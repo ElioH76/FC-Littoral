@@ -6,7 +6,6 @@ import Link from "next/link";
 import { Check } from "lucide-react";
 
 import { useCart } from "@/components/boutique/precommande/cart";
-import { MinimumNote } from "@/components/boutique/precommande/MinimumBar";
 import { PrintedBack, type Print } from "@/components/boutique/precommande/PrintedBack";
 import { SaleNotice, useSale, type SaleDates } from "@/components/boutique/precommande/sale";
 import { SizeGuide } from "@/components/boutique/precommande/SizeGuide";
@@ -21,13 +20,11 @@ export function ProductDetail({
   product,
   sale,
   renderedAt,
-  minimum,
 }: {
   product: StoreProduct;
   sale: SaleDates;
   renderedAt: number;
   /** Minimum de maillots à vendre. 0 = sans objet pour cet article. */
-  minimum: number;
 }) {
   const { add } = useCart();
   const { phase } = useSale(sale, renderedAt);
@@ -96,9 +93,8 @@ export function ProductDetail({
         <h1 className="mt-2 text-3xl font-black text-bone sm:text-4xl">{product.name}</h1>
         <p className="mt-4 font-display text-4xl text-gold-bright">
           {formatCents(product.priceCents)}{" "}
-          <span className="font-sans text-sm text-bone-dim">TTC{minimum > 0 && " *"}</span>
+          <span className="font-sans text-sm text-bone-dim">TTC</span>
         </p>
-        {minimum > 0 && <MinimumNote minimum={minimum} className="mt-1.5" />}
         <p className="mt-5 max-w-prose whitespace-pre-line leading-relaxed text-bone-dim">
           {product.description}
         </p>

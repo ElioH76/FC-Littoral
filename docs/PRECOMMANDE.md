@@ -121,8 +121,9 @@ Date future et CVC quelconques. Ne jamais utiliser une vraie carte.
 ## 5. Minimum de vente, modifications et remboursements
 
 **Minimum de 20 maillots.** Tous modèles confondus, payés et non remboursés.
-Réglable dans **Paramètres** (0 = pas de minimum), affiché aux clients avant le
-paiement, dans l'e-mail de confirmation et dans les CGV. À la fermeture, le
+Réglable dans **Paramètres** (0 = pas de minimum). Annoncé aux clients en une phrase
+avant le paiement et dans l'e-mail de confirmation, jusqu'à ce qu'il soit atteint, et
+dans les CGV. À la fermeture, le
 tableau de bord propose :
 
 - minimum atteint : envoyer l'export fournisseur ;

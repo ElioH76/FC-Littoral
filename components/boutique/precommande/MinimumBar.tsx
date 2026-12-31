@@ -1,6 +1,4 @@
-import { cn } from "@/lib/utils";
-
-/** Avancement vers le minimum de maillots qui déclenche la fabrication. */
+/** Avancement vers le minimum de maillots qui déclenche la fabrication (admin). */
 export function MinimumBar({ sold, minimum }: { sold: number; minimum: number }) {
   const reached = sold >= minimum;
   return (
@@ -28,14 +26,5 @@ export function MinimumBar({ sold, minimum }: { sold: number; minimum: number })
         />
       </div>
     </div>
-  );
-}
-
-/** Renvoi de l'astérisque placé à côté du prix des maillots. */
-export function MinimumNote({ minimum, className }: { minimum: number; className?: string }) {
-  return (
-    <p className={cn("text-sm text-bone-dim", className)}>
-      * Les maillots seront validés à partir de {minimum} vente{minimum > 1 ? "s" : ""}.
-    </p>
   );
 }

@@ -527,8 +527,23 @@ test("minimum de 20 maillots : affiché, puis remboursement de toutes les comman
   const open = await t.sql("SELECT data->>'minimumQuantity' AS n, data->>'override' AS o FROM store_settings");
   assert.equal(open[0].n, "20");
   const shop = await (await fetch(`${SITE}/boutique`)).text();
-  assert.match(shop, /role="progressbar"/);
-  assert.match(shop, /aria-valuemax="20"/);
+  // Le minimum n'encombre pas la vitrine : il est annoncé avant le paiement.
+  assert.doesNotMatch(shop, /progressbar|20 maillots|20 ventes/);
+  assert.match(await (await fetch(`${SITE}/boutique/cgv`)).text(), /tous modèles confondus/);
+  // Annoncé tant qu'il n'est pas atteint, puis masqué (page de commande et e-mail).
+  const announced = async () =>
+    Number(/\\"minimum\\":(\d+)/.exec(await (await fetch(`${SITE}/boutique/commande`)).text())?.[1]);
+  for (const [minimum, shown] of [[500, 500], [1, 0]]) {
+    await settings({ minimumQuantity: minimum });
+    assert.equal(await announced(), shown);
+    t.mail.sent.length = 0;
+    const who = customer(80 + shown);
+    await buy({ items: [line("maillot-domicile-2026-2027", "L")], total: 4500, who });
+    const mail = t.mail.sent.find((m) => m.to[0] === who.email);
+    assert.equal(mail.html.includes("pas 500 maillots au total"), shown > 0);
+    assert.equal(mail.html.includes("C'est une précommande"), shown > 0);
+  }
+  await settings({ minimumQuantity: 20 });
 
   const shipped = await buy({ items: [line("maillot-domicile-2026-2027", "L")], total: 4500, who: customer(70) });
   await admin("order-status", { id: shipped.order.id, prepStatus: "prete", deliveryStatus: "expediee" });

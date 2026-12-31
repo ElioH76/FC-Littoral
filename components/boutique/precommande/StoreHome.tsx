@@ -1,16 +1,15 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { MinimumNote } from "@/components/boutique/precommande/MinimumBar";
 import { ProductCard } from "@/components/boutique/precommande/ProductCard";
-import { Countdown, MinimumProgress } from "@/components/boutique/precommande/sale";
+import { Countdown } from "@/components/boutique/precommande/sale";
 import { Button } from "@/components/ui/button";
 import type { Storefront } from "@/lib/store/catalog";
 import { DELIVERY_LATER } from "@/lib/store/format";
 import { CATEGORIES, type PublicSettings, type StoreProduct } from "@/lib/store/types";
 
 export function StoreHome({ store }: { store: Storefront }) {
-  const { settings, products, shirtsSold } = store;
+  const { settings, products } = store;
   const groups = CATEGORIES.map((category) => ({
     category,
     items: products.filter((p) => p.category === category),
@@ -34,12 +33,6 @@ export function StoreHome({ store }: { store: Storefront }) {
             )}
             <div className="mt-8 w-full">
               <Countdown sale={sale} renderedAt={Date.now()} />
-              <MinimumProgress
-                sale={sale}
-                renderedAt={Date.now()}
-                sold={shirtsSold}
-                minimum={settings.minimumQuantity}
-              />
             </div>
             <Button asChild size="lg" className="mt-8 rounded-md">
               <a href="#collection">Voir la collection</a>
@@ -73,16 +66,9 @@ export function StoreHome({ store }: { store: Storefront }) {
             <h2 className="mb-6 text-2xl font-black text-bone md:text-3xl">{category}</h2>
             <div className="grid grid-cols-2 gap-3 sm:gap-5">
               {items.map((p) => (
-                <ProductCard
-                  key={p.id}
-                  product={p}
-                  starred={category === "Maillots" && settings.minimumQuantity > 0}
-                />
+                <ProductCard key={p.id} product={p} />
               ))}
             </div>
-            {category === "Maillots" && settings.minimumQuantity > 0 && (
-              <MinimumNote minimum={settings.minimumQuantity} className="mt-4" />
-            )}
           </div>
         ))}
       </section>
@@ -103,9 +89,7 @@ export function StoreHome({ store }: { store: Storefront }) {
               ["Vous commandez", "Choisissez la taille et le flocage, puis réglez par carte."],
               [
                 "La boutique ferme",
-                settings.minimumQuantity > 0
-                  ? `À partir de ${settings.minimumQuantity} maillots, la commande part chez le fournisseur. Sinon, tout le monde est remboursé.`
-                  : "À la date limite, toutes les commandes sont regroupées pour le fournisseur.",
+                "À la date limite, toutes les commandes sont regroupées pour le fournisseur.",
               ],
               ["Vous êtes prévenu", settings.deliveryEstimate || DELIVERY_LATER],
             ].map(([title, detail], i) => (

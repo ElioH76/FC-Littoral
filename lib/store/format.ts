@@ -17,6 +17,10 @@ export function formatCents(cents: number): string {
 
 /** Affichés tant que le retrait et le délai ne sont pas renseignés dans l'admin. */
 export const PICKUP_LATER = "Le lieu et les horaires de retrait vous seront communiqués par e-mail.";
+/** Condition de la précommande, rappelée avant le paiement tant qu'elle joue. */
+export const minimumSentence = (minimum: number) =>
+  `C'est une précommande : si les ventes de la boutique n'atteignent pas ${minimum} maillots au total, votre commande est annulée et vous êtes remboursé intégralement.`;
+
 export const DELIVERY_LATER =
   "Vous recevrez un e-mail dès l'expédition de votre commande. Comptez ensuite environ 45 jours : c'est une estimation, qui peut varier.";
 

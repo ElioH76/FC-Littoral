@@ -9,7 +9,7 @@ import { CartSkeleton, EmptyCart } from "@/components/boutique/precommande/CartV
 import { SaleNotice, useSale } from "@/components/boutique/precommande/sale";
 import { FormField, inputClass, squared } from "@/components/boutique/precommande/ui";
 import { Button } from "@/components/ui/button";
-import { DELIVERY_LATER, PICKUP_LATER, formatCents, printLabel } from "@/lib/store/format";
+import { DELIVERY_LATER, PICKUP_LATER, formatCents, minimumSentence, printLabel } from "@/lib/store/format";
 import type { DeliveryMode, PublicSettings, StoreProduct } from "@/lib/store/types";
 import { cn } from "@/lib/utils";
 
@@ -83,10 +83,13 @@ export function CheckoutForm({
   products,
   settings,
   renderedAt,
+  minimum,
 }: {
   products: StoreProduct[];
   settings: PublicSettings;
   renderedAt: number;
+  /** Minimum de maillots encore à atteindre (0 = rien à signaler). */
+  minimum: number;
 }) {
   const cart = useCart();
   const { phase } = useSale(settings, renderedAt);
@@ -341,11 +344,8 @@ export function CheckoutForm({
           </p>
         )}
 
-        {settings.minimumQuantity > 0 && (
-          <p className="mt-5 text-sm leading-relaxed text-bone-dim">
-            Les maillots sont fabriqués si au moins {settings.minimumQuantity} sont commandés. Sinon,
-            vous êtes remboursé intégralement.
-          </p>
+        {minimum > 0 && (
+          <p className="mt-5 text-sm leading-relaxed text-bone-dim">{minimumSentence(minimum)}</p>
         )}
         <SaleNotice sale={settings} renderedAt={renderedAt} className="mt-5 bg-ink" />
         {failure && (

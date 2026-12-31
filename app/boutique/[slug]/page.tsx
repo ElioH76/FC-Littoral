@@ -34,7 +34,7 @@ export default async function ProductPage({ params }: Props) {
   if (!store) return <StoreUnavailable />;
   const product = store.products.find((p) => p.slug === params.slug);
   if (!product) notFound();
-  const { opensAt, closesAt, override, minimumQuantity } = store.settings;
+  const { opensAt, closesAt, override } = store.settings;
   return (
     <section className="container py-8 md:py-14">
       <ProductDetail
@@ -42,7 +42,6 @@ export default async function ProductPage({ params }: Props) {
         product={product}
         sale={{ opensAt, closesAt, override }}
         renderedAt={Date.now()}
-        minimum={product.category === "Maillots" ? minimumQuantity : 0}
       />
     </section>
   );
