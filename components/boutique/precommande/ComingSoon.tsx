@@ -7,11 +7,11 @@ import { useEffect, useState } from "react";
 import { countdownUnits, type SaleDates } from "@/components/boutique/precommande/sale";
 import { formatDateTime, notYetOpen } from "@/lib/store/format";
 
-const SHIRTS = "/boutique/bientot-2026-2027.webp";
+const SHIRTS = "/boutique/attente-2026-2027.webp";
 
 /**
- * Écran d'attente avant l'ouverture. Le serveur n'envoie rien de la collection :
- * à l'heure dite, la page est redemandée et la boutique prend la place.
+ * Écran d'attente avant l'ouverture : les maillots, déjà présentés par le club, sans
+ * fiches ni prix. À l'heure dite, la page est redemandée et la boutique prend la place.
  */
 export function ComingSoon({ sale, renderedAt }: { sale: SaleDates; renderedAt: number }) {
   const router = useRouter();
@@ -55,7 +55,7 @@ export function ComingSoon({ sale, renderedAt }: { sale: SaleDates; renderedAt: 
           ) : date ? (
             <>
               Rendez-vous le <strong className="text-bone">{formatDateTime(date)}</strong> pour
-              découvrir la collection officielle.
+              commander votre maillot.
             </>
           ) : (
             "La date d'ouverture sera annoncée prochainement."
@@ -79,8 +79,8 @@ export function ComingSoon({ sale, renderedAt }: { sale: SaleDates; renderedAt: 
         )}
       </div>
       <div aria-hidden className="relative left-1/2 mt-10 w-[185%] max-w-[1500px] flex-1 -translate-x-1/2 sm:w-[120%] lg:w-full">
-        <div className="soon-shirts relative mx-auto aspect-[1963/864] w-full">
-          <Image src={SHIRTS} alt="" fill priority sizes="(max-width: 640px) 185vw, 1500px" className="object-contain opacity-40" />
+        <div className="soon-shirts relative mx-auto aspect-[2000/860] w-full">
+          <Image src={SHIRTS} alt="" fill priority sizes="(max-width: 640px) 185vw, 1500px" className="object-contain brightness-[0.45]" />
           <Image src={SHIRTS} alt="" fill sizes="(max-width: 640px) 185vw, 1500px" className="soon-beam object-contain" />
         </div>
       </div>
