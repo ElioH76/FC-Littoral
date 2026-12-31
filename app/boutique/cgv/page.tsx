@@ -6,7 +6,6 @@ import { GARANTIE_LEGALE } from "@/data/textes-legaux";
 import { DELIVERY_LATER, PICKUP_LATER, formatCents, formatDateTime } from "@/lib/store/format";
 
 export const metadata: Metadata = { title: "Conditions générales de vente" };
-export const revalidate = 3600;
 
 /** À faire relire par Lemnos avant toute vente réelle. */
 export default function TermsPage() {

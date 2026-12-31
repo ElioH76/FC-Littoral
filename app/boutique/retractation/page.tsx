@@ -9,7 +9,6 @@ import { getStorefront } from "@/lib/store/catalog";
 import { storeEnabled } from "@/lib/store/db";
 
 export const metadata: Metadata = { title: "Renoncer au contrat", robots: { index: false } };
-export const revalidate = 3600;
 
 /** Rétractation en ligne : reste accessible après la clôture des ventes. */
 export default async function WithdrawalPage() {

@@ -4,7 +4,6 @@ import { Info, LegalPage } from "@/components/boutique/precommande/LegalPage";
 import { club } from "@/data/club";
 
 export const metadata: Metadata = { title: "Mentions légales de la boutique" };
-export const revalidate = 3600;
 
 export default function LegalNoticePage() {
   return (

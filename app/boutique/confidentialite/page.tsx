@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { Info, LegalPage } from "@/components/boutique/precommande/LegalPage";
 
 export const metadata: Metadata = { title: "Politique de confidentialité" };
-export const revalidate = 3600;
 
 /** Trame à faire relire par Lemnos avant toute vente réelle. */
 export default function PrivacyPage() {

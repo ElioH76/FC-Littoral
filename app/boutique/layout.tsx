@@ -4,7 +4,12 @@ import { CartProvider } from "@/components/boutique/precommande/cart";
 import { StoreBar } from "@/components/boutique/precommande/StoreBar";
 import { getStorefront } from "@/lib/store/catalog";
 import { storeEnabled } from "@/lib/store/db";
+import { notYetOpen } from "@/lib/store/format";
 import { STORE_MODE } from "@/lib/store/stripe";
+
+// L'ouverture se joue à la seconde près : les pages sont rendues à la demande. Le
+// catalogue, lui, reste en cache (getStorefront) : la base n'est pas réveillée.
+export const dynamic = "force-dynamic";
 
 export default async function BoutiqueLayout({ children }: { children: React.ReactNode }) {
   if (!storeEnabled()) return <>{children}</>; // ancienne boutique, inchangée
@@ -19,7 +24,7 @@ export default async function BoutiqueLayout({ children }: { children: React.Rea
           </Link>
         </p>
       )}
-      {store && (
+      {store && !notYetOpen(store.settings) && (
         <StoreBar logoUrl={store.settings.logoUrl} seller={store.settings.legal.sellerName} />
       )}
       {children}

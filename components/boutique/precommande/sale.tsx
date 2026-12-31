@@ -31,6 +31,16 @@ export function phaseMessage(phase: SalePhase, sale: SaleDates): string | null {
   return null;
 }
 
+export function countdownUnits(until: string, now: number) {
+  const left = Math.max(0, Math.floor((Date.parse(until) - now) / 1000));
+  return [
+    { value: Math.floor(left / 86_400), label: "jours" },
+    { value: Math.floor(left / 3600) % 24, label: "heures" },
+    { value: Math.floor(left / 60) % 60, label: "min" },
+    { value: left % 60, label: "sec" },
+  ];
+}
+
 /** Date limite + compte à rebours. */
 export function Countdown({ sale, renderedAt }: { sale: SaleDates; renderedAt: number }) {
   const { now, phase, countdownTo } = useSale(sale, renderedAt);
@@ -50,13 +60,7 @@ export function Countdown({ sale, renderedAt }: { sale: SaleDates; renderedAt: n
     );
   }
 
-  const left = Math.max(0, Math.floor((Date.parse(countdownTo) - now) / 1000));
-  const units = [
-    { value: Math.floor(left / 86_400), label: "jours" },
-    { value: Math.floor(left / 3600) % 24, label: "heures" },
-    { value: Math.floor(left / 60) % 60, label: "min" },
-    { value: left % 60, label: "sec" },
-  ];
+  const units = countdownUnits(countdownTo, now);
   return (
     <div>
       <p className="text-sm text-bone-dim">

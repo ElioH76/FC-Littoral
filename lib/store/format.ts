@@ -114,3 +114,11 @@ export function saleState(
   if (opens !== null && now < opens) return { phase: "upcoming", countdownTo: s.opensAt };
   return { phase: "open", countdownTo: s.closesAt };
 }
+
+/** Avant la première ouverture, la collection reste cachée (même en fermeture forcée). */
+export function notYetOpen(
+  s: Pick<StoreSettings, "opensAt" | "override">,
+  now: number = Date.now(),
+): boolean {
+  return s.override !== "open" && s.opensAt !== null && now < Date.parse(s.opensAt);
+}

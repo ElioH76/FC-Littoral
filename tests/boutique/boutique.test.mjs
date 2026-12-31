@@ -231,6 +231,23 @@ test("9. après la fermeture : refus côté serveur, réouverture manuelle possi
   assert.equal((await attempt(9)).status, 200);
   await settings({ override: "auto", opensAt: "2098-01-01T00:00:00.000Z", closesAt: "2099-01-01T00:00:00.000Z" });
   assert.equal((await attempt(91)).code, "upcoming");
+  // Avant l'heure, rien de la collection ne sort du serveur, même dans le code de la page.
+  const hidden = await (await fetch(`${SITE}/boutique`)).text();
+  assert.match(hidden, /La boutique ouvre bientôt/);
+  assert.doesNotMatch(hidden, /maillot-domicile|maillot-gardien|Maillot domicile/);
+  for (const path of ["maillot-domicile-2026-2027", "panier", "commande"]) {
+    const r = await fetch(`${SITE}/boutique/${path}`);
+    assert.doesNotMatch(await r.text(), /maillot-domicile-2026-2027-(face|dos)|Maillot domicile/, path);
+  }
+  assert.equal((await fetch(`${SITE}/boutique/cgv`)).status, 200);
+  // À l'heure dite, la boutique s'ouvre sans aucune action dans l'admin.
+  await settings({ opensAt: new Date(Date.now() + 4000).toISOString() });
+  assert.match(await (await fetch(`${SITE}/boutique`)).text(), /La boutique ouvre bientôt/);
+  await new Promise((r) => setTimeout(r, 4500));
+  const opened = await (await fetch(`${SITE}/boutique`)).text();
+  assert.doesNotMatch(opened, /ouvre bientôt/);
+  assert.match(opened, /Maillot domicile 2026\/2027/);
+  assert.equal((await attempt(93)).status, 200);
   await settings({ opensAt: null });
   assert.equal((await admin("set-state", { override: "closed" })).ok, true);
   assert.equal((await attempt(92)).status, 403);
