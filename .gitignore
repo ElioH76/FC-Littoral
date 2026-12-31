@@ -33,3 +33,7 @@ desktop.ini
 
 # Base locale de la boutique (PGlite)
 /.data/
+
+# Réglages personnels de Claude Code et notes privées : jamais dans le code public
+.claude/settings.local.json
+BDD/

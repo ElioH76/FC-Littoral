@@ -38,7 +38,7 @@ public garde ainsi l'ancienne boutique.
 | `DATABASE_URL` | oui | Base Postgres. Absente : ancienne boutique affichée |
 | `STRIPE_SECRET_KEY` | oui | Clé secrète de TEST (`sk_test_...`) |
 | `STRIPE_WEBHOOK_SECRET` | oui | Secret du webhook (`whsec_...`) |
-| `ADMIN_PASSWORD` | oui | Déjà utilisée par l'admin |
+| `ADMIN_PASSWORD` | oui | Donne accès aux coordonnées des clients : long, unique, jamais réutilisé. 8 essais ratés par quart d'heure. Le changer (puis redéployer) déconnecte tout le monde |
 | `RESEND_API_KEY` | non | Envoi des e-mails. Absente : e-mails simulés |
 | `STORE_EMAIL_FROM` | non | Expéditeur, sur un domaine vérifié chez Resend |
 | `BLOB_READ_WRITE_TOKEN` | non | Déjà utilisée : envoi des photos |

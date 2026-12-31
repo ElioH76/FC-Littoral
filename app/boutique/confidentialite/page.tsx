@@ -22,6 +22,10 @@ export default function PrivacyPage() {
             <li>Adresse postale, uniquement si vous choisissez la livraison à domicile.</li>
             <li>Contenu de la commande, dont le nom et le numéro à floquer, montant et suivi.</li>
             <li>E-mails envoyés au sujet de la commande et demandes de rétractation.</li>
+            <li>
+              Empreinte de l&apos;adresse IP, seulement en cas d&apos;essai de connexion à
+              l&apos;espace d&apos;administration, pour bloquer les tentatives abusives.
+            </li>
           </ul>
           <p>
             Vos données bancaires sont saisies chez Stripe. Elles ne sont ni vues ni enregistrées

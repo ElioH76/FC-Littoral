@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { storeEnabled } from "@/lib/store/db";
 import type { Order } from "@/types";
 
 export const runtime = "nodejs";
@@ -12,11 +13,13 @@ export const dynamic = "force-dynamic";
  * d'environnement `ORDER_WEBHOOK_URL`) qui ajoute une ligne dans un Google
  * Sheet et envoie un email au club. Voir docs/BOUTIQUE.md pour la mise en place.
  *
- * Si le webhook n'est pas configuré, la commande est tout de même journalisée
- * côté serveur (filet de sécurité), mais pense à configurer `ORDER_WEBHOOK_URL`
- * en production.
+ * `ORDER_WEBHOOK_URL` est indispensable en production : sans lui, la commande
+ * n'est enregistrée nulle part (les journaux ne gardent aucune coordonnée).
  */
 export async function POST(req: Request) {
+  // Remplacée par la précommande avec paiement : plus aucune commande par ici.
+  if (storeEnabled()) return NextResponse.json({ ok: false, error: "closed" }, { status: 410 });
+
   let order: Order;
   try {
     order = (await req.json()) as Order;
@@ -33,8 +36,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: "no_contact" }, { status: 422 });
   }
 
-  // Trace serveur : filet de sécurité si le webhook échoue.
-  console.log("[commande boutique]", JSON.stringify(order));
+  // Trace serveur sans coordonnées : pas de données personnelles dans les journaux.
+  console.log("[commande boutique]", order.items.length, "article(s)");
 
   const webhook = process.env.ORDER_WEBHOOK_URL;
   if (webhook) {

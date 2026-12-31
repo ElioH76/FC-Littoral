@@ -8,7 +8,7 @@ import { createServer } from "node:http";
 import pg from "pg";
 
 const WEBHOOK_SECRET = "whsec_tests_locaux";
-const ADMIN_PASSWORD = "tests-locaux";
+export const ADMIN_PASSWORD = "tests-locaux";
 const SITE_PORT = 3199;
 export const SITE = `http://localhost:${SITE_PORT}`;
 

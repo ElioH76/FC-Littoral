@@ -17,6 +17,23 @@ function listPlayerPhotos() {
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  poweredByHeader: false,
+  // Protections du navigateur : pas d'affichage dans un cadre d'un autre site
+  // (l'admin serait piégeable), pas de fuite d'adresse vers les sites externes.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
+    ];
+  },
   experimental: {
     // Boutique : drivers Postgres chargés tels quels par Node. PGlite (base
     // embarquée) ne sert qu'en local : exclu des fonctions déployées (27 Mo).

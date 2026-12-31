@@ -8,7 +8,7 @@ import { after, before, test } from "node:test";
 import { strFromU8, unzipSync } from "fflate";
 
 import {
-  SITE, admin, adminGet, checkout, customer, event, line, login, sendWebhook, startAll, startSite, stopSite,
+  ADMIN_PASSWORD, SITE, admin, adminGet, checkout, customer, event, line, login, sendWebhook, startAll, startSite, stopSite,
 } from "./harness.mjs";
 
 let t;
@@ -808,6 +808,32 @@ test("paiements réels : clé de test ou webhook absent, rien n'est vendu", { ti
     assert.equal(c.code, "stripe_unavailable");
   }
   assert.equal(t.stripe.calls.length, calls);
+});
+
+test("accès admin : essais de mot de passe limités, aucune donnée sans connexion", { timeout: 60_000 }, async () => {
+  const attempt = (password, ip) =>
+    fetch(`${SITE}/api/admin/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-forwarded-for": ip },
+      body: JSON.stringify({ password }),
+    }).then((r) => r.status);
+  const burst = await Promise.all(Array.from({ length: 20 }, () => attempt("faux", "203.0.113.7")));
+  assert.ok(burst.filter((s) => s === 401).length <= 8, burst.join()); // rafale simultanée
+  for (let i = 0; i < 8; i++) assert.equal(await attempt("faux", "203.0.113.9"), 401);
+  assert.equal(await attempt("faux", "203.0.113.9"), 429);
+  assert.equal(await attempt(ADMIN_PASSWORD, "203.0.113.7"), 429); // même avec le bon
+  assert.equal(await attempt(ADMIN_PASSWORD, "203.0.113.8"), 200); // les autres ne sont pas gênés
+  const rows = await t.sql("SELECT detail FROM audit_log WHERE action = 'connexion.echec'");
+  assert.ok(rows.length > 0 && !JSON.stringify(rows).includes("203.0.113")); // adresse jamais en clair
+
+  for (const path of ["/api/admin/boutique/export?type=detail&format=csv", "/api/admin/orders"]) {
+    assert.equal((await fetch(`${SITE}${path}`)).status, 401, path);
+  }
+  assert.doesNotMatch(await (await fetch(`${SITE}/admin/boutique/commandes`)).text(), /camille\.test/);
+  assert.equal((await fetch(`${SITE}/api/order`, { method: "POST", body: "{}" })).status, 410); // ancienne boutique
+  const { headers } = await fetch(`${SITE}/`);
+  assert.equal(headers.get("x-frame-options"), "SAMEORIGIN");
+  assert.equal(headers.get("x-powered-by"), null);
 });
 
 test("paiements réels activés : commande séparée des tests, sans mention de test", { timeout: 60_000 }, async () => {

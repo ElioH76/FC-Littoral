@@ -25,7 +25,11 @@ export function Login({ onSuccess }: { onSuccess: () => void }) {
       if (res.ok) {
         onSuccess();
       } else {
-        setError("Mot de passe incorrect.");
+        setError(
+          res.status === 429
+            ? "Trop d'essais. Réessaie dans 15 minutes."
+            : "Mot de passe incorrect.",
+        );
       }
     } catch {
       setError("Une erreur est survenue. Réessaie.");

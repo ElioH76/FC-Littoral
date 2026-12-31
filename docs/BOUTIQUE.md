@@ -20,7 +20,7 @@ celui-ci :
 
 ```javascript
 // ⚙️ À PERSONNALISER
-const CLUB_EMAIL = "elio.hardouin@hotmail.com";
+const CLUB_EMAIL = "adresse-du-club@exemple.fr";
 const SHEET_NAME = "Commandes";
 // Secret : mets une longue chaîne aléatoire, IDENTIQUE à ORDER_WEBHOOK_TOKEN sur Vercel.
 const TOKEN = "METS_UN_SECRET_ICI";
