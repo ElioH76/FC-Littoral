@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import { AdminPage, Pill } from "@/components/admin/boutique/AdminPage";
 import { ChangeItemForm, ContactForm, type SwapOption } from "@/components/admin/boutique/OrderChanges";
-import { ActionButton, RefundForm, StatusForm } from "@/components/admin/boutique/OrderActions";
+import { ActionButton, DeleteOrderForm, RefundForm, StatusForm } from "@/components/admin/boutique/OrderActions";
 import { ACTOR_LABELS, AUDIT_LABELS, PAYMENT_TONES } from "@/components/admin/boutique/status";
 import { readProducts } from "@/lib/store/catalog";
 import { db } from "@/lib/store/db";
@@ -67,6 +67,10 @@ export default function OrderPage({ params }: { params: { id: string } }) {
         const canRefund =
           (order.paymentStatus === "paid" || order.paymentStatus === "partially_refunded") &&
           order.refundedCents < order.totalCents;
+
+        const canDelete =
+          order.paymentStatus === "refunded" &&
+          refunds.every((r) => r.status === "succeeded" || r.status === "failed");
 
         const canEdit =
           (order.paymentStatus === "paid" || order.paymentStatus === "partially_refunded") &&
@@ -263,6 +267,12 @@ export default function OrderPage({ params }: { params: { id: string } }) {
                     ))}
                   </ul>
                 </Block>
+
+                {canDelete && (
+                  <Block title="Suppression">
+                    <DeleteOrderForm id={order.id} number={order.number} />
+                  </Block>
+                )}
               </div>
             </div>
           </div>

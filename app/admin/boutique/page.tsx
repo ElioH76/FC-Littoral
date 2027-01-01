@@ -146,6 +146,7 @@ export default function DashboardPage() {
                         {l.number}
                       </Link>
                     )}
+                    {l.action === "commande.supprimee" && <span className="text-bone-dim">{l.detail?.resume}</span>}
                     <span className="text-bone-dim">{ACTOR_LABELS[l.actor] ?? l.actor}</span>
                   </li>
                 ))}

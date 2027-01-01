@@ -234,3 +234,51 @@ export function ActionButton({
     </div>
   );
 }
+
+/** Suppression définitive d'une commande remboursée : le numéro doit être retapé. */
+export function DeleteOrderForm({ id, number }: { id: string; number: string }) {
+  const { run, busy, error } = useAdminAction();
+  const [open, setOpen] = useState(false);
+  const [typed, setTyped] = useState("");
+
+  if (!open) {
+    return (
+      <Button variant="outline" size="sm" className="rounded-md" onClick={() => setOpen(true)}>
+        Supprimer la commande
+      </Button>
+    );
+  }
+  return (
+    <form
+      className="space-y-4 border border-red-400/50 p-4"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        // Rechargement complet : la page de cette commande n'existe plus.
+        if (await run("delete-order", { id, number: typed })) window.location.replace("/admin/boutique/commandes");
+      }}
+    >
+      <p className="text-sm text-bone-dim">
+        La commande, ses e-mails et les données du client disparaissent définitivement du site. Le
+        paiement et le remboursement restent visibles dans Stripe.
+      </p>
+      <Labeled label={`Tape ${number} pour confirmer`}>
+        <input className={field} value={typed} autoComplete="off" onChange={(e) => setTyped(e.target.value)} />
+      </Labeled>
+      <ErrorText>{error}</ErrorText>
+      <div className="flex flex-wrap gap-3">
+        <Button
+          type="submit"
+          size="sm"
+          className="rounded-md"
+          disabled={busy || typed.trim().toUpperCase() !== number}
+        >
+          {busy && <Loader2 className="animate-spin" />}
+          Supprimer définitivement
+        </Button>
+        <Button type="button" size="sm" variant="outline" className="rounded-md" disabled={busy} onClick={() => setOpen(false)}>
+          Annuler
+        </Button>
+      </div>
+    </form>
+  );
+}

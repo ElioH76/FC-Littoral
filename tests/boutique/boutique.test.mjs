@@ -397,7 +397,7 @@ test("sécurité : prix, tailles et données du navigateur jamais crus", async (
 });
 
 test("sécurité : admin fermé, webhooks signés, commissions invisibles du public", async () => {
-  for (const action of ["init", "refund", "save-settings", "set-state", "save-product", "anonymize"]) {
+  for (const action of ["init", "refund", "save-settings", "set-state", "save-product", "anonymize", "delete-order"]) {
     assert.equal((await admin(action, {}, { anonymous: true })).status, 401, action);
   }
   assert.equal((await fetch(`${SITE}/api/admin/boutique/export?type=detail`)).status, 401);
@@ -465,6 +465,46 @@ test("RGPD : effacement des données client, montants conservés", async () => {
   assert.equal(o.total_cents, 2500);
   assert.equal((await t.sql("SELECT 1 FROM customers WHERE email = $1", [customer(50).email])).length, 0);
   assert.equal((await t.sql("SELECT 1 FROM emails WHERE recipient = $1", [customer(50).email])).length, 0);
+});
+
+test("suppression : seulement une commande entièrement remboursée, numéro retapé", async () => {
+  const b = await buy({ items: [line("polo", "M", 2)], total: 5000, who: customer(55) });
+  const keep = await buy({ items: [line("polo", "M")], total: 2500, who: customer(56) });
+  const { id, number } = b.order;
+  const pi = t.stripe.sessions.get(b.session).payment_intent;
+  const [item] = await items(id);
+  const refund = (patch) => admin("refund", { orderId: id, requestId: randomUUID(), full: true, items: [], extraCents: 0, reason: "", ...patch });
+
+  assert.equal((await admin("delete-order", { id, number })).code, "not_refunded"); // payée
+  assert.equal((await refund({ full: false, items: [{ id: item.id, quantity: 1 }] })).ok, true);
+  assert.equal((await admin("delete-order", { id, number })).code, "not_refunded"); // remboursée en partie
+  assert.equal((await refund()).ok, true);
+  assert.equal((await admin("delete-order", { id, number: keep.order.number })).code, "wrong_number");
+  // Remboursement encore en cours chez Stripe : il peut échouer.
+  await t.sql("UPDATE refunds SET status = 'pending' WHERE order_id = $1", [id]);
+  assert.equal((await admin("delete-order", { id, number })).code, "refund_pending");
+  await t.sql("UPDATE refunds SET status = 'succeeded' WHERE order_id = $1", [id]);
+  await t.sql("UPDATE orders SET dispute_status = 'won' WHERE id = $1", [id]);
+  assert.equal((await admin("delete-order", { id, number })).code, "not_refunded"); // litige
+  await t.sql("UPDATE orders SET dispute_status = NULL WHERE id = $1", [id]);
+
+  const r = await admin("delete-order", { id, number: number.toLowerCase() });
+  assert.equal(r.ok, true, r.error);
+  for (const table of ["order_items", "payments", "refunds", "club_commissions", "emails", "audit_log"]) {
+    assert.equal((await t.sql(`SELECT 1 FROM ${table} WHERE order_id = $1`, [id])).length, 0, table);
+  }
+  assert.equal((await t.sql("SELECT 1 FROM orders WHERE id = $1", [id])).length, 0);
+  assert.equal((await t.sql("SELECT 1 FROM customers WHERE email = $1", [customer(55).email])).length, 0);
+  const [trace] = await t.sql("SELECT detail FROM audit_log WHERE action = 'commande.supprimee' ORDER BY id DESC LIMIT 1");
+  assert.equal(trace.detail.paiement, pi);
+  assert.ok(!JSON.stringify(trace.detail).includes(customer(55).email));
+  assert.equal((await admin("delete-order", { id, number })).code, "not_found");
+  // Stripe renvoie une notification plus tard : ignorée, rien ne réapparaît.
+  assert.equal(await sendWebhook(event("charge.refunded", { id: "ch_del", object: "charge", payment_intent: pi })), 200);
+  assert.equal((await t.sql("SELECT 1 FROM orders WHERE id = $1", [id])).length, 0);
+  // La commande voisine n'a pas bougé.
+  assert.equal((await order(keep.token)).payment_status, "paid");
+  assert.equal((await items(keep.order.id)).length, 1);
 });
 
 test("modification : taille, modèle, flocage et coordonnées, sans toucher au montant", async () => {

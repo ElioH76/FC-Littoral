@@ -13,6 +13,7 @@ import { changeContact, changeContactSchema, changeItem, changeItemSchema } from
 import { audit, db, isUniqueViolation } from "@/lib/store/db";
 import { deliverEmails, queueStageEmail } from "@/lib/store/emails";
 import { StoreError } from "@/lib/store/errors";
+import { formatCents } from "@/lib/store/format";
 import { refundOrder, refundSchema, resumeRefunds } from "@/lib/store/refunds";
 import { getOrder } from "@/lib/store/orders";
 import {
@@ -308,6 +309,51 @@ export const adminActions: Record<string, (body: unknown) => Promise<object | vo
       );
       await audit(tx, "admin", "commande.anonymisee", {}, id);
     });
+  },
+
+  /**
+   * Supprime une commande ENTIÈREMENT remboursée (essai de l'admin, par exemple).
+   * Le numéro doit être retapé. Stripe garde le paiement et le remboursement ; le
+   * journal garde de quoi les retrouver, sans donnée client.
+   */
+  async "delete-order"(body) {
+    const { id, number } = idSchema.extend({ number: z.string().trim().max(40) }).parse(body);
+    await (await db()).tx(async (tx) => {
+      const [order] = await tx.query("SELECT * FROM orders WHERE id = $1 FOR UPDATE", [id]);
+      if (!order) throw new StoreError("not_found", "Commande introuvable.", 404);
+      if (number.toUpperCase() !== order.number) {
+        throw new StoreError("wrong_number", "Le numéro tapé n'est pas celui de cette commande.");
+      }
+      if (order.payment_status !== "refunded" || order.dispute_status) {
+        throw new StoreError(
+          "not_refunded",
+          "Seule une commande entièrement remboursée, sans litige, peut être supprimée.",
+        );
+      }
+      // « En cours » chez Stripe peut encore échouer : le client ne serait alors pas remboursé.
+      const refunds = await tx.query("SELECT amount_cents, status FROM refunds WHERE order_id = $1", [id]);
+      const done = refunds.filter((r) => r.status === "succeeded").reduce((n, r) => n + r.amount_cents, 0);
+      if (done < order.total_cents || refunds.some((r) => ["requested", "pending"].includes(r.status))) {
+        throw new StoreError(
+          "refund_pending",
+          "Le remboursement n'est pas encore terminé chez Stripe. Utilise « Synchroniser avec Stripe », puis réessaie.",
+        );
+      }
+      const [payment] = await tx.query("SELECT stripe_payment_intent_id FROM payments WHERE order_id = $1", [id]);
+      for (const table of ["club_commissions", "refunds", "payments", "emails", "audit_log"]) {
+        await tx.query(`DELETE FROM ${table} WHERE order_id = $1`, [id]);
+      }
+      await tx.query("DELETE FROM orders WHERE id = $1", [id]); // ses articles partent avec
+      await tx.query(
+        "DELETE FROM customers c WHERE c.id = $1 AND NOT EXISTS (SELECT 1 FROM orders WHERE customer_id = c.id)",
+        [order.customer_id],
+      );
+      await audit(tx, "admin", "commande.supprimee", {
+        resume: `${order.number}, ${formatCents(order.total_cents)} remboursés`,
+        paiement: payment?.stripe_payment_intent_id ?? null,
+      });
+    });
+    refreshStorefront();
   },
 
   async "add-transfer"(body) {
