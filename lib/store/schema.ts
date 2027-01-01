@@ -187,6 +187,19 @@ CREATE TABLE IF NOT EXISTS emails (
   UNIQUE (order_id, kind)
 );
 
+-- Maillots ajoutés à la main à la commande fournisseur. Pas des ventes.
+CREATE TABLE IF NOT EXISTS extra_shirts (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  mode text NOT NULL CHECK (mode IN ('test', 'live')),
+  product_id uuid NOT NULL REFERENCES products(id),
+  size text NOT NULL,
+  print_name text NOT NULL DEFAULT '',
+  print_number text NOT NULL DEFAULT '' CHECK (print_number ~ '^[0-9]{0,2}$'),
+  quantity integer NOT NULL CHECK (quantity > 0),
+  note text NOT NULL DEFAULT '',
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
 CREATE TABLE IF NOT EXISTS audit_log (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   actor text NOT NULL,

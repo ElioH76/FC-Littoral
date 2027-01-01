@@ -45,6 +45,8 @@ export const AUDIT_LABELS: Record<string, string> = {
   "etape.retrait": "Commande arrivée au stade",
   "commande.anonymisee": "Données client effacées",
   "commande.supprimee": "Commande remboursée supprimée",
+  "horsboutique.ajoute": "Maillot hors boutique ajouté",
+  "horsboutique.retire": "Maillot hors boutique retiré",
   "paiement.confirme": "Paiement confirmé par Stripe",
   "paiement.expire": "Paiement expiré",
   "remboursement.demande": "Remboursement demandé",

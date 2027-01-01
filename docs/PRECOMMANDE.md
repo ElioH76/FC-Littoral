@@ -100,6 +100,8 @@ Date future et CVC quelconques. Ne jamais utiliser une vraie carte.
 - **Flocage** : nom (15 caractères) et numéro (2 chiffres), au moins un des deux. L'export
   fournisseur est en anglais : l'Excel a un récapitulatif puis une feuille par maillot, avec ses
   photos (`data/fournisseur/`) et chaque flocage ; le CSV a les mêmes lignes, sans photo.
+- **Maillots hors boutique** (admin, Commandes) : ajoutés à la main, ils partent dans l'export
+  fournisseur sans compter dans les ventes, les commissions, le minimum ni les quantités limitées.
 - **Aperçu en direct** : le nom et le numéro saisis s'affichent sur la photo de dos.
   Il est réglé dans `data/flocage.ts` pour les deux photos de dos actuelles. Si une
   photo de dos est remplacée dans l'admin, la vente continue sans aperçu, jusqu'à

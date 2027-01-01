@@ -6,6 +6,7 @@ import path from "node:path";
 import { supplierModels, supplierSize } from "@/data/fournisseur";
 import { shirtSizes } from "@/data/tailles";
 import type { Queryable, Row } from "@/lib/store/db";
+import { hasExtras } from "@/lib/store/extras";
 import { formatShort } from "@/lib/store/format";
 import { hydrateOrders } from "@/lib/store/orders";
 import { STORE_MODE } from "@/lib/store/stripe";
@@ -151,22 +152,31 @@ interface SupplierLine {
 }
 
 /**
- * Maillots à fabriquer, en anglais : uniquement les articles payés, non remboursés et
- * sans litige, dans l'ordre du catalogue puis des tailles.
+ * Maillots à fabriquer, en anglais : les articles payés, non remboursés et sans litige,
+ * plus ceux ajoutés à la main, dans l'ordre du catalogue puis des tailles.
  */
 async function supplierLines(q: Queryable): Promise<SupplierLine[]> {
+  const extras = (await hasExtras(q))
+    ? `UNION ALL
+       SELECT e.product_id, x.reference, e.size, e.print_name, e.print_number, e.quantity
+       FROM extra_shirts e JOIN products x ON x.id = e.product_id WHERE e.mode = $1`
+    : "";
   const rows = await q.query(
     `SELECT i.reference, p.name AS product, i.size, i.print_name, i.print_number,
-       SUM(i.quantity - i.refunded_quantity)::int AS quantity,
+       SUM(i.quantity)::int AS quantity,
        MIN(p.sort) AS product_sort,
        MIN(COALESCE(s.sort, 999)) AS size_sort
-     FROM order_items i
-     JOIN orders o ON o.id = i.order_id
+     FROM (
+       SELECT oi.product_id, oi.reference, oi.size, oi.print_name, oi.print_number,
+         oi.quantity - oi.refunded_quantity AS quantity
+       FROM order_items oi JOIN orders o ON o.id = oi.order_id
+       WHERE o.mode = $1 AND o.${LIVE}
+       ${extras}
+     ) i
      JOIN products p ON p.id = i.product_id
      LEFT JOIN product_sizes s ON s.product_id = i.product_id AND s.label = i.size
-     WHERE o.mode = $1 AND o.${LIVE}
      GROUP BY i.reference, p.name, i.size, i.print_name, i.print_number
-     HAVING SUM(i.quantity - i.refunded_quantity) > 0
+     HAVING SUM(i.quantity) > 0
      ORDER BY product_sort, i.reference, p.name, size_sort, i.size, i.print_number, i.print_name`,
     [STORE_MODE],
   );

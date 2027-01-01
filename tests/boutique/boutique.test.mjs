@@ -397,7 +397,7 @@ test("sécurité : prix, tailles et données du navigateur jamais crus", async (
 });
 
 test("sécurité : admin fermé, webhooks signés, commissions invisibles du public", async () => {
-  for (const action of ["init", "refund", "save-settings", "set-state", "save-product", "anonymize", "delete-order"]) {
+  for (const action of ["init", "refund", "save-settings", "set-state", "save-product", "anonymize", "delete-order", "add-extra", "remove-extra"]) {
     assert.equal((await admin(action, {}, { anonymous: true })).status, 401, action);
   }
   assert.equal((await fetch(`${SITE}/api/admin/boutique/export?type=detail`)).status, 401);
@@ -505,6 +505,59 @@ test("suppression : seulement une commande entièrement remboursée, numéro ret
   // La commande voisine n'a pas bougé.
   assert.equal((await order(keep.token)).payment_status, "paid");
   assert.equal((await items(keep.order.id)).length, 1);
+});
+
+test("maillots hors boutique : dans la commande fournisseur, jamais dans les ventes", async () => {
+  const supplier = async () => {
+    const csv = await (await adminGet("/api/admin/boutique/export?type=fournisseur&format=csv")).text();
+    return csv.replace(/^\uFEFF/, "").trim().split("\r\n").slice(1).map((r) => r.split(";"));
+  };
+  const pieces = (rows) => rows.reduce((n, r) => n + Number(r[5]), 0);
+  const money = async () => (await t.sql(`SELECT (SELECT COUNT(*) FROM orders)::int AS orders,
+    (SELECT COALESCE(SUM(amount_cents), 0) FROM club_commissions)::int AS commission`))[0];
+  // Tous les chiffres du tableau de bord, et les maillots comptés pour le minimum.
+  const dashboard = async () => {
+    const html = (await (await adminGet("/admin/boutique")).text()).replace(/<!-- -->/g, "");
+    const figures = [...html.matchAll(/<dd[^>]*>([^<]*)<\/dd>/g)].map((m) => m[1]);
+    const shirts = html.match(/>(\d+)<\/strong>\s*maillots? commandés?/)?.[1];
+    assert.ok(figures.length >= 8 && shirts, "chiffres du tableau de bord introuvables");
+    return [figures, shirts];
+  };
+  const [shirt] = await t.sql("SELECT id FROM products WHERE slug = 'maillot-domicile-2026-2027'");
+  const [bonnet] = await t.sql("SELECT id FROM products WHERE slug = 'bonnet'");
+  const extra = { productId: shirt.id, size: "M", printName: "Lemnos", printNumber: "00", quantity: 1, note: "Pour LEMNOS" };
+
+  // Base créée avant cette fonction : l'export et la page marchent sans la table.
+  await t.sql("ALTER TABLE extra_shirts RENAME TO extra_shirts_later");
+  const before = [await supplier(), await money(), await dashboard()];
+  assert.equal((await adminGet("/admin/boutique/commandes")).status, 200);
+  await t.sql("ALTER TABLE extra_shirts_later RENAME TO extra_shirts");
+
+  assert.equal((await admin("add-extra", { ...extra, size: "XXXXL" })).ok, false);
+  assert.equal((await admin("add-extra", { ...extra, printNumber: "100" })).ok, false);
+  assert.equal((await admin("add-extra", { ...extra, quantity: 0 })).ok, false);
+  assert.equal((await admin("add-extra", { ...extra, productId: randomUUID() })).code, "not_found");
+  assert.equal((await admin("add-extra", { ...extra, productId: bonnet.id, size: "Taille unique" })).ok, false); // pas de flocage
+  for (const quantity of [1, 2]) {
+    const r = await admin("add-extra", { ...extra, quantity });
+    assert.equal(r.ok, true, r.error);
+  }
+
+  const rows = await supplier();
+  assert.equal(pieces(rows), pieces(before[0]) + 3);
+  const mine = rows.filter((r) => r[4] === "LEMNOS");
+  assert.deepEqual(mine, [["FCL-DOM-2627", "Home shirt - Yellow", "M", "00", "LEMNOS", "3"]]); // regroupés
+  assert.ok(!rows.flat().some((c) => c.includes("Pour LEMNOS"))); // note interne
+  const files = unzipSync(new Uint8Array(await (await adminGet("/api/admin/boutique/export?type=fournisseur&format=xlsx")).arrayBuffer()));
+  assert.match(strFromU8(files["xl/worksheets/sheet2.xml"]), /00<[^]*LEMNOS/);
+  const detail = await (await adminGet("/api/admin/boutique/export?type=detail&format=csv")).text();
+  assert.ok(!detail.includes("LEMNOS"));
+  assert.deepEqual([await money(), await dashboard()], before.slice(1)); // ni vente, ni commission, ni minimum
+  assert.ok((await (await adminGet("/admin/boutique/commandes")).text()).includes("Pour LEMNOS"));
+
+  for (const { id } of await t.sql("SELECT id FROM extra_shirts")) assert.equal((await admin("remove-extra", { id })).ok, true);
+  assert.equal((await admin("remove-extra", { id: randomUUID() })).code, "not_found");
+  assert.deepEqual(await supplier(), before[0]);
 });
 
 test("modification : taille, modèle, flocage et coordonnées, sans toucher au montant", async () => {

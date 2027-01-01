@@ -13,6 +13,7 @@ import { changeContact, changeContactSchema, changeItem, changeItemSchema } from
 import { audit, db, isUniqueViolation } from "@/lib/store/db";
 import { deliverEmails, queueStageEmail } from "@/lib/store/emails";
 import { StoreError } from "@/lib/store/errors";
+import { addExtra, extraSchema, removeExtra } from "@/lib/store/extras";
 import { formatCents } from "@/lib/store/format";
 import { refundOrder, refundSchema, resumeRefunds } from "@/lib/store/refunds";
 import { getOrder } from "@/lib/store/orders";
@@ -354,6 +355,14 @@ export const adminActions: Record<string, (body: unknown) => Promise<object | vo
       });
     });
     refreshStorefront();
+  },
+
+  async "add-extra"(body) {
+    await addExtra(extraSchema.parse(body));
+  },
+
+  async "remove-extra"(body) {
+    await removeExtra(idSchema.parse(body).id);
   },
 
   async "add-transfer"(body) {

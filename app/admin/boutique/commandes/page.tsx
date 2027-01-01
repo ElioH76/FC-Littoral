@@ -3,11 +3,14 @@ import Link from "next/link";
 
 import { AdminPage, Pill } from "@/components/admin/boutique/AdminPage";
 import { ExportLinks } from "@/components/admin/boutique/ExportLinks";
+import { ExtraShirts } from "@/components/admin/boutique/ExtraShirts";
 import { DELIVERY_TONES, PAYMENT_TONES, PREP_TONES } from "@/components/admin/boutique/status";
+import { readProducts } from "@/lib/store/catalog";
 import { db } from "@/lib/store/db";
+import { listExtras } from "@/lib/store/extras";
 import { formatCents, formatShort, printLabel } from "@/lib/store/format";
 import { ORDERS_PER_PAGE, ORDER_FILTERS, listOrders, type OrderFilter } from "@/lib/store/reports";
-import { DELIVERY_LABELS, PAYMENT_LABELS, PREP_LABELS } from "@/lib/store/types";
+import { DELIVERY_LABELS, ONE_SIZE, PAYMENT_LABELS, PREP_LABELS } from "@/lib/store/types";
 
 export const metadata: Metadata = {
   title: "Précommandes : commandes",
@@ -35,11 +38,22 @@ export default function OrdersPage({ searchParams }: Props) {
   return (
     <AdminPage title="Commandes">
       {async () => {
-        const { orders, total } = await listOrders(await db(), filter, search, page);
+        const base = await db();
+        const { orders, total } = await listOrders(base, filter, search, page);
+        const [extras, products] = [await listExtras(base), await readProducts(base)];
         const pages = Math.max(1, Math.ceil(total / ORDERS_PER_PAGE));
         return (
           <div className="space-y-8">
             <ExportLinks />
+            <ExtraShirts
+              shirts={extras}
+              options={products.map((p) => ({
+                id: p.id,
+                name: p.name,
+                sizes: p.sizes.length ? p.sizes.map((s) => s.label) : [ONE_SIZE],
+                personalization: p.personalization,
+              }))}
+            />
             <div className="space-y-4">
               <nav aria-label="Filtrer les commandes" className="flex gap-2 overflow-x-auto pb-1">
                 {Object.entries(ORDER_FILTERS).map(([key, f]) => (

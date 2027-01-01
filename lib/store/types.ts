@@ -131,6 +131,17 @@ export const DELIVERY_MODE_LABELS: Record<DeliveryMode, string> = {
 /** Longueur maximale du nom floqué. */
 export const PRINT_NAME_MAX = 15;
 
+/** Maillot ajouté à la main à la commande fournisseur : ce n'est pas une vente. */
+export interface ExtraShirt {
+  id: string;
+  name: string;
+  size: string;
+  printName: string;
+  printNumber: string;
+  quantity: number;
+  note: string;
+}
+
 export interface Address {
   line1: string;
   line2: string;
